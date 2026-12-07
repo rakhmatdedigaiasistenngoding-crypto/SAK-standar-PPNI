@@ -5,6 +5,8 @@
   <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pusat Standar 3S PPNI & Pembelajaran RS Jiwa Daerah Lampung</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='55%25' stop-color='%23059669'/%3E%3Cstop offset='100%25' stop-color='%23047857'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23g)'/%3E%3Cpath d='M16 29 L11 16.5 Q21.5 9.5 32 9.5 Q42.5 9.5 53 16.5 L48 29 Q32 26.8 16 29 Z' fill='%23ffffff'/%3E%3Cpath d='M15.5 25.5 Q32 23.5 48.5 25.5' fill='none' stroke='%23059669' stroke-width='1.6'/%3E%3Crect x='30.3' y='13.2' width='3.4' height='9.6' rx='0.8' fill='%23047857'/%3E%3Crect x='27.2' y='16.3' width='9.6' height='3.4' rx='0.8' fill='%23047857'/%3E%3Ctext x='32' y='53' text-anchor='middle' font-family='Segoe UI,Arial,sans-serif' font-weight='900' font-size='22' letter-spacing='1' fill='%23ffffff'%3ESAK%3C/text%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='55%25' stop-color='%23059669'/%3E%3Cstop offset='100%25' stop-color='%23047857'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23g)'/%3E%3Cpath d='M16 29 L11 16.5 Q21.5 9.5 32 9.5 Q42.5 9.5 53 16.5 L48 29 Q32 26.8 16 29 Z' fill='%23ffffff'/%3E%3Cpath d='M15.5 25.5 Q32 23.5 48.5 25.5' fill='none' stroke='%23059669' stroke-width='1.6'/%3E%3Crect x='30.3' y='13.2' width='3.4' height='9.6' rx='0.8' fill='%23047857'/%3E%3Crect x='27.2' y='16.3' width='9.6' height='3.4' rx='0.8' fill='%23047857'/%3E%3Ctext x='32' y='53' text-anchor='middle' font-family='Segoe UI,Arial,sans-serif' font-weight='900' font-size='22' letter-spacing='1' fill='%23ffffff'%3ESAK%3C/text%3E%3C/svg%3E">
   <style>
     :root {
       --primary: #4f46e5;
@@ -58,7 +60,7 @@
 
     header { background: var(--card-bg); border-bottom: 1px solid var(--border); padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-shrink: 0; flex-wrap: wrap; }
     .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-icon { width: 40px; height: 40px; background: linear-gradient(135deg, var(--jiwa), var(--primary)); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 16px; letter-spacing: -0.5px; }
+    .brand-icon { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; box-shadow: 0 2px 8px rgba(5, 150, 105, 0.28); }
     .brand h1 { font-size: 16px; font-weight: 700; color: var(--text); }
     .brand p { font-size: 11.5px; color: var(--text-muted); }
     .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -489,6 +491,38 @@
       .sidebar { width: 100%; max-height: 360px; border-right: none; border-bottom: 1px solid var(--border); }
       .symptom-box, .builder-row, .sop-grid-2 { grid-template-columns: 1fr; }
     }
+
+    /* === SIMULATOR KASUS 2 MODE (SPEC_SIMULATOR_SAK_3S) === */
+    .btn-sim { border-color: #6d28d9; color: #6d28d9; background: rgba(109, 40, 217, 0.06); }
+    .btn-sim:hover, .btn-sim.active-mode { background: #6d28d9; color: #fff; }
+    .sim-mode-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; padding: 10px; background: var(--bg-soft, #f8fafc); border: 1px solid var(--border); border-radius: 10px; align-items: center; }
+    .sim-filter-bar { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 760px) { .sim-filter-bar { grid-template-columns: 1fr; } }
+    .sim-scenario-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .sim-scen-card { border: 1.5px solid var(--border); border-radius: 9px; padding: 11px 13px; background: var(--card-bg); cursor: pointer; transition: all .15s; text-align: left; }
+    .sim-scen-card:hover { border-color: #6d28d9; box-shadow: 0 3px 10px rgba(109,40,217,.08); }
+    .sim-scen-card.active { border-color: #6d28d9; background: rgba(109,40,217,0.06); }
+    .sim-pill { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 99px; margin-right: 4px; }
+    .sim-pill.lvl-tunggal { background: #dbeafe; color: #1e40af; }
+    .sim-pill.lvl-ganda { background: #fef3c7; color: #92400e; }
+    .sim-pill.lvl-kompleks { background: #fce7f3; color: #9d174d; }
+    .sim-pill.fmt-exp { background: #dcfce7; color: #166534; }
+    .sim-pill.fmt-imp { background: #ede9fe; color: #5b21b6; }
+    .sim-acc { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 10px; overflow: hidden; background: var(--card-bg); }
+    .sim-acc-head { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 10px 13px; background: var(--bg-soft, #f8fafc); border: none; cursor: pointer; font-weight: 700; font-size: 12.5px; color: var(--text); text-align: left; }
+    .sim-acc-body { padding: 12px; border-top: 1px solid var(--border); }
+    .sim-finding-card { border-left: 4px solid #64748b; background: var(--bg-soft, #f8fafc); border-radius: 6px; padding: 10px 12px; margin-bottom: 8px; font-size: 12.5px; line-height: 1.5; }
+    .sim-finding-card.ERROR { border-left-color: #dc2626; background: rgba(220,38,38,0.06); }
+    .sim-finding-card.WARN { border-left-color: #d97706; background: rgba(217,119,6,0.06); }
+    .sim-finding-card.INFO { border-left-color: #0284c7; background: rgba(2,132,199,0.06); }
+    .sim-finding-card.OK { border-left-color: #16a34a; background: rgba(22,163,74,0.06); }
+    /* Mode B: Prototipe CPPT SIMRS (mirrors sb_form_input_cppt.php) */
+    .sb-proto-wrap { border: 2px solid #0f766e; border-radius: 10px; background: var(--card-bg); padding: 16px; }
+    .sb-proto-hdr { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding-bottom: 10px; border-bottom: 1px dashed var(--border); margin-bottom: 12px; }
+    .sb-assessment-box { border: 1.5px dashed #0d9488; border-radius: 8px; padding: 10px; background: rgba(13,148,136,0.04); min-height: 44px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .sb-inline-badge { display: inline-flex; align-items: center; gap: 6px; background: #0f766e; color: #fff; font-size: 11.5px; font-weight: 700; padding: 4px 9px; border-radius: 6px; }
+    .sb-inline-badge button { background: rgba(255,255,255,0.2); border: none; color: #fff; border-radius: 4px; cursor: pointer; font-size: 11px; padding: 0 5px; }
+
   </style>
 </head>
 <body>
@@ -496,7 +530,23 @@
   <!-- Header -->
   <header>
     <div class="brand">
-      <div class="brand-icon">3S</div>
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="42" height="42" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="brandGrad3S" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#10b981"/>
+              <stop offset="55%" stop-color="#059669"/>
+              <stop offset="100%" stop-color="#047857"/>
+            </linearGradient>
+          </defs>
+          <rect width="64" height="64" rx="15" fill="url(#brandGrad3S)"/>
+          <path d="M16 29 L11 16.5 Q21.5 9.5 32 9.5 Q42.5 9.5 53 16.5 L48 29 Q32 26.8 16 29 Z" fill="#ffffff"/>
+          <path d="M15.5 25.5 Q32 23.5 48.5 25.5" fill="none" stroke="#059669" stroke-width="1.6"/>
+          <rect x="30.3" y="13.2" width="3.4" height="9.6" rx="0.8" fill="#047857"/>
+          <rect x="27.2" y="16.3" width="9.6" height="3.4" rx="0.8" fill="#047857"/>
+          <text x="32" y="53" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="900" font-size="22" letter-spacing="1" fill="#ffffff">SAK</text>
+        </svg>
+      </div>
       <div>
         <h1>Pusat Standar 3S PPNI (SDKI, SLKI, SIKI)</h1>
         <p>Referensi Asuhan Keperawatan RS Jiwa Daerah Provinsi Lampung & Layanan Umum (149 Diagnosis)</p>
@@ -510,6 +560,10 @@
       <button class="btn btn-cppt" id="btnCpptMode" onclick="toggleCpptGuide()">
         <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg>
         CPPT dengan SAK
+      </button>
+      <button class="btn btn-sim" id="btnSimMode" onclick="toggleSimulatorMode()">
+        <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>
+        &#127919; Simulator Kasus
       </button>
       <button class="btn btn-sop" onclick="openSopModal()">
         <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
@@ -592,7 +646,7 @@
   <footer class="app-footer">
     <span>Standar Asuhan Keperawatan 3S PPNI (SDKI &bull; SLKI &bull; SIKI) &mdash; RS Jiwa Daerah Provinsi Lampung</span>
     <span id="visitStatsBadge" class="visit-stats-badge" title="Statistik kunjungan &amp; waktu akses tersimpan di Google Sheet tanpa mencatat IP">Kunjungan: <strong id="visitTotalNum">-</strong></span>
-    <span>Pengembang Web: <strong>Rakhmat Dedi G</strong> &copy; 2026</span>
+    <span>Develop by <strong>Rakhmat Dedi G</strong> &copy; 2026</span>
   </footer>
 
   <!-- SOP Modal -->
@@ -1094,6 +1148,8 @@
     }
 
     function toggleLearningCenter() {
+      simMode = false;
+      const simBtn = document.getElementById('btnSimMode'); if (simBtn) simBtn.classList.remove('active-mode');
       cpptMode = false;
       feedbackMode = false;
       const cpptBtn = document.getElementById('btnCpptMode');
@@ -2585,7 +2641,7 @@ ${sikiText}`;
     function getDiagnosisChecklistBank(item, preset) {
       const bank = {
         penyebab: [], faktor_risiko: [], s_mayor: [], o_mayor: [], minor: [], kondisi: [],
-        siki_o: [], siki_t: [], siki_e: [], siki_k: []
+        luaran_tambahan: [], siki_o: [], siki_t: [], siki_e: [], siki_k: []
       };
       const pushList = (arr, list, mismatchFrom) => {
         (list || []).forEach(v => {
@@ -2631,6 +2687,7 @@ ${sikiText}`;
       }
 
       pushList(bank.kondisi, item.kondisi_klinis || [], null);
+      pushList(bank.luaran_tambahan, (item.slki && item.slki.luaran_tambahan) || [], null);
 
       let p0 = null;
       if (item.siki && item.siki.pertemuan_list && item.siki.pertemuan_list.length) {
@@ -2721,7 +2778,7 @@ ${sikiText}`;
           checks.push({
             level: 'err',
             title: 'Pelanggaran Format SDKI Risiko (PR)',
-            msg: 'Diagnosis Risiko DILARANG mencantumkan Penyebab (b.d.) maupun Tanda & Gejala Mayor/Minor. Kosongkan bagian Penyebab.'
+            msg: 'KENAPA SALAH: Diagnosis Risiko menggambarkan kerentanan sehingga tidak memiliki Penyebab atau Gejala Mayor/Minor. SEHARUSNYA: Kosongkan Penyebab/Gejala dan isi hanya Faktor Risiko (d.d.). [Sitasi: PPNI SDKI 2017]'
           });
         } else if (cleanFR.length === 0) {
           checks.push({
@@ -2772,7 +2829,7 @@ ${sikiText}`;
           checks.push({
             level: 'err',
             title: 'Gejala Mayor Kurang dari Ambang 80% (' + selMayorCount + '/' + totalMayor + ' = ' + pct + '%)',
-            msg: 'Kaidah SDKI mewajibkan 80%–100% Tanda & Gejala Mayor ditemukan pada pasien. Bila belum mencapai 80%, pertimbangkan apakah kondisi masih berstatus Diagnosis Risiko.'
+            msg: 'KENAPA SALAH: Diagnosis Aktual membutuhkan >=80% Gejala Mayor agar valid secara klinis. SEHARUSNYA: Lengkapi pengkajian S/O Mayor hingga >=80% atau pertimbangkan Diagnosis Risiko. [Sitasi: PPNI SDKI 2017]'
           });
         } else {
           score += 15;
@@ -2906,6 +2963,7 @@ ${sikiText}`;
       if ((state.customSikiNote || '').trim()) sikiLines.push('  * Catatan Implementasi Tambahan: ' + state.customSikiNote.trim());
 
       const slkiName = state.slkiLabel || (diagItem.slki && diagItem.slki.luaran_utama) || 'Luaran Utama SLKI';
+      const ltLine = (state.selectedLuaranTambahan || []).length ? '\n- Luaran Tambahan SLKI: ' + state.selectedLuaranTambahan.join(', ') : '';
       const verifLine = state.dpjpVerified ? 'Sudah diverifikasi oleh DPJP (PAP 1.2)' : 'Menunggu telaah/verifikasi DPJP';
 
       return `=== CATATAN PERKEMBANGAN PASIEN TERINTEGRASI (CPPT — PERAWAT [${state.nurseRole.toUpperCase()}]) ===
@@ -2923,7 +2981,7 @@ ${aLine}${kondisiStr}
 Status Evaluasi: ${(state.evalNote || '').trim() || '-'}
 
 (P) Plan / Perencanaan SLKI & Intervensi SIKI (OTEC):
-- Luaran SLKI: Setelah dilakukan intervensi keperawatan selama ${state.slkiHari || '3'} x 24 jam, diharapkan ${slkiName} ${String(state.slkiDir || '').toUpperCase()} (Skor awal ${state.slkiSkorAwal}/5 -> Target optimal ${state.slkiSkorTarget}/5).
+- Luaran SLKI: Setelah dilakukan intervensi keperawatan selama ${state.slkiHari || '3'} x 24 jam, diharapkan ${slkiName} ${String(state.slkiDir || '').toUpperCase()} (Skor awal ${state.slkiSkorAwal}/5 -> Target optimal ${state.slkiSkorTarget}/5).${ltLine}
 - Rencana Intervensi SIKI:
 ${sikiLines.length ? sikiLines.join('\n') : '  * [Belum ada tindakan OTEC yang dipilih]'}
 
@@ -3082,6 +3140,8 @@ Status Verifikasi: ${verifLine}`;
     }
 
     function toggleCpptGuide() {
+      simMode = false;
+      const simBtn = document.getElementById('btnSimMode'); if (simBtn) simBtn.classList.remove('active-mode');
       learningMode = false;
       feedbackMode = false;
       const learnBtn = document.getElementById('btnLearnMode');
@@ -3339,6 +3399,7 @@ Status Verifikasi: ${verifLine}`;
           `}
 
           ${renderChecklistGroup('Kondisi Klinis Terkait (Referensi Medis Penyerta — Opsional)', 'selectedKondisi', bank.kondisi, false)}
+          ${bank.luaran_tambahan && bank.luaran_tambahan.length ? renderChecklistGroup('Luaran Tambahan SLKI (Aktif — Dapat Dipilih sebagai Target Pendukung)', 'selectedLuaranTambahan', bank.luaran_tambahan, false) : ''}
 
           <!-- Step 3: SLKI & SIKI Planning -->
           <div class="cppt-sim-section">
@@ -3615,6 +3676,8 @@ Status Verifikasi: ${verifLine}`;
     }
 
     function toggleFeedbackCenter() {
+      simMode = false;
+      const simBtn = document.getElementById('btnSimMode'); if (simBtn) simBtn.classList.remove('active-mode');
       learningMode = false;
       cpptMode = false;
       const learnBtn = document.getElementById('btnLearnMode');
@@ -4164,6 +4227,8 @@ Status Verifikasi: ${verifLine}`;
     }
 
     function toggleAuditReport() {
+      simMode = false;
+      const simBtn = document.getElementById('btnSimMode'); if (simBtn) simBtn.classList.remove('active-mode');
       learningMode = false;
       cpptMode = false;
       feedbackMode = false;
@@ -4426,6 +4491,623 @@ Status Verifikasi: ${verifLine}`;
     renderList();
     renderDetail();
     trackAndLoadVisitCounter();
+
+    // =========================================================================
+    // MODUL SIMULATOR KASUS 2 MODE + MESIN PENALARAN OFFLINE (SPEC_SIMULATOR_SAK_3S)
+    // =========================================================================
+    let simMode = false;
+    const KB_MEDIS_DATA = {"meta": {"generated_at": "2026-11-28 09:14:39", "source_db": "db_sandbox", "tables": ["sb_kb_pedoman_resmi", "sb_kb_medis_aturan", "sb_kb_relasi_diagnosis", "sb_kb_profil_obat_rsj"], "counts": {"pedoman_resmi": 9, "medis_aturan": 11, "relasi_diagnosis": 8, "profil_obat_rsj": 10}}, "pedoman_resmi": [{"kode_pedoman": "PMK_24_2022", "judul": "Permenkes RI No. 24 Tahun 2022 tentang Rekam Medis", "penerbit": "Kementerian Kesehatan RI", "tahun": 2022, "ringkasan_aturan": "Wajib Rekam Medis Elektronik (RME) terintegrasi, pencatatan CPPT maksimal 24 jam pasca pelayanan, identitas lengkap, dan tanda tangan/autentikasi PPA.", "tautan_resmi": "https://peraturan.bpk.go.id/Details/245544/permenkes-no-24-tahun-2022", "status_verifikasi": "TERVERIFIKASI"}, {"kode_pedoman": "PMK_26_2019", "judul": "Permenkes RI No. 26 Tahun 2019 tentang Peraturan Pelaksanaan UU No. 38 Tahun 2014 tentang Keperawatan", "penerbit": "Kementerian Kesehatan RI", "tahun": 2019, "ringkasan_aturan": "Kewenangan mandiri dan kolaboratif perawat: pengkajian, penetapan diagnosis keperawatan, perencanaan luaran, implementasi tindakan keperawatan, dan evaluasi SOAP.", "tautan_resmi": "https://peraturan.bpk.go.id/Details/138621/permenkes-no-26-tahun-2019", "status_verifikasi": "TERVERIFIKASI"}, {"kode_pedoman": "UU_17_2023", "judul": "Undang-Undang RI No. 17 Tahun 2023 tentang Kesehatan", "penerbit": "Pemerintah RI", "tahun": 2023, "ringkasan_aturan": "Standar pelayanan profesional tenaga medis dan tenaga kesehatan, keselamatan pasien, hak kerahasiaan rekam medis, serta tata kelola asuhan terpadu.", "tautan_resmi": "https://peraturan.bpk.go.id/Details/258028/uu-no-17-tahun-2023", "status_verifikasi": "TERVERIFIKASI"}, {"kode_pedoman": "STARKES_PAP_1_2", "judul": "Standar Akreditasi Rumah Sakit (STARKES) Kemenkes â€” Bab PAP & ARK", "penerbit": "Kementerian Kesehatan RI", "tahun": 2022, "ringkasan_aturan": "Pengintegrasian asuhan PPA dalam satu CPPT terpadu format SOAP, verifikasi DPJP dalam 24 jam, dan kesinambungan rencana asuhan.", "tautan_resmi": "https://yankes.kemkes.go.id", "status_verifikasi": "TERVERIFIKASI"}, {"kode_pedoman": "PPNI_SDKI_2017", "judul": "Standar Diagnosis Keperawatan Indonesia (SDKI) Edisi 1 Cetakan III", "penerbit": "DPP PPNI", "tahun": 2017, "ringkasan_aturan": "Aturan penegakan diagnosis Aktual (PES + >=80% Gejala/Tanda Mayor), Risiko (PE / Faktor Risiko tanpa gejala mayor-minor atau penyebab), dan Promosi Kesehatan.", "tautan_resmi": "https://snars.web.id/ppni/sdki/", "status_verifikasi": "TERVERIFIKASI"}, {"kode_pedoman": "PPNI_SLKI_2019", "judul": "Standar Luaran Keperawatan Indonesia (SLKI) Edisi 1 Cetakan II", "penerbit": "DPP PPNI", "tahun": 2019, "ringkasan_aturan": "Penetapan luaran utama dan luaran tambahan menggunakan kriteria hasil terukur skala 1-5 (Menurun / Meningkat / Membaik) dengan durasi waktu yang realistis.", "tautan_resmi": "https://snars.web.id/ppni/slki/", "status_verifikasi": "TERVERIFIKASI"}, {"kode_pedoman": "PPNI_SIKI_2018", "judul": "Standar Intervensi Keperawatan Indonesia (SIKI) Edisi 1 Cetakan II", "penerbit": "DPP PPNI", "tahun": 2018, "ringkasan_aturan": "Intervensi keperawatan dikelompokkan dalam 4 pilar OTEK (Observasi, Terapeutik, Edukasi, Kolaborasi) dan menggunakan kata kerja operasional terukur (hindari kata pasif seperti Kaji).", "tautan_resmi": "https://snars.web.id/ppni/siki/", "status_verifikasi": "TERVERIFIKASI"}, {"kode_pedoman": "KEMENKES_PNPK_JIWA", "judul": "Pedoman Nasional Pelayanan Kedokteran (PNPK) Jiwa & KMK Skizofrenia/Depresi", "penerbit": "Kementerian Kesehatan RI", "tahun": 2021, "ringkasan_aturan": "Tata laksana gangguan psikotik, skizofrenia, depresi, dan pemantauan efek samping ekstrapiramidal (EPS) antipsikotik serta kolaborasi trihexyphenidyl/psikofarmaka.", "tautan_resmi": "https://kemkes.go.id", "status_verifikasi": "TERVERIFIKASI"}, {"kode_pedoman": "WHO_MHGAP", "judul": "WHO mhGAP Intervention Guide v2.0 for Mental, Neurological and Substance Use Disorders", "penerbit": "World Health Organization", "tahun": 2016, "ringkasan_aturan": "Panduan klinis deteksi dini risiko bunuh diri, perilaku kekerasan/gaduh gelisah, psikosis, dan skrining komorbiditas fisik pada pasien gangguan jiwa.", "tautan_resmi": "https://www.who.int/publications/i/item/9789241549790", "status_verifikasi": "TERVERIFIKASI"}], "medis_aturan": [{"kode_aturan": "RULE_DIAG_AKTUAL_80", "kategori": "DIAGNOSIS_SAK", "judul": "Syarat Minimal 80% Gejala & Tanda Mayor pada Diagnosis Aktual", "kondisi_pemicu": "jenis_diagnosis == Aktual && mayor_pct < 80", "penjelasan_kenapa_salah": "Penegakan Diagnosis Aktual tidak sah secara klinis karena Gejala/Tanda Mayor yang tervalidasi kurang dari 80% dari total Mayor baku SDKI.", "rekomendasi_seharusnya": "Lengkapi pengkajian S (Subjektif) dan O (Objektif) Mayor hingga mencapai minimal 80% sebelum menegakkan diagnosis Aktual, atau pertimbangkan diagnosis Risiko jika gejala belum muncul.", "kode_pedoman": "PPNI_SDKI_2017", "tingkat_keparahan": "ERROR"}, {"kode_aturan": "RULE_DIAG_RISIKO_NO_CAUSE", "kategori": "DIAGNOSIS_SAK", "judul": "Larangan Penyebab (b.d.) dan Gejala Mayor/Minor pada Diagnosis Risiko", "kondisi_pemicu": "jenis_diagnosis == Risiko && (penyebab_count > 0 || mayor_count > 0)", "penjelasan_kenapa_salah": "Diagnosis Risiko menggambarkan kerentanan sehingga menurut SDKI tidak memiliki Penyebab (b.d.) maupun Gejala & Tanda Mayor/Minor.", "rekomendasi_seharusnya": "Hapus pilihan Penyebab dan Gejala Mayor/Minor; isi hanya Faktor Risiko (d.d.) yang teridentifikasi pada pasien (minimal 1 faktor risiko).", "kode_pedoman": "PPNI_SDKI_2017", "tingkat_keparahan": "ERROR"}, {"kode_aturan": "RULE_DIAG_PROMKES_FORMAT", "kategori": "DIAGNOSIS_SAK", "judul": "Format Diagnosis Promosi Kesehatan (Tanpa Penyebab b.d.)", "kondisi_pemicu": "jenis_diagnosis == Promosi Kesehatan && penyebab_count > 0", "penjelasan_kenapa_salah": "Diagnosis Promosi Kesehatan berfokus pada motivasi/kesiapan peningkatan kesehatan, sehingga tidak menggunakan etiologi/penyebab patologis (b.d.).", "rekomendasi_seharusnya": "Gunakan hanya Gejala & Tanda Mayor/Minor (kesiapan/keinginan meningkat) tanpa mencantumkan Penyebab.", "kode_pedoman": "PPNI_SDKI_2017", "tingkat_keparahan": "ERROR"}, {"kode_aturan": "RULE_PES_PENYEBAB_WAJIB", "kategori": "DIAGNOSIS_SAK", "judul": "Kelengkapan Etiologi (b.d.) pada Rumus PES Diagnosis Aktual", "kondisi_pemicu": "jenis_diagnosis == Aktual && penyebab_count == 0", "penjelasan_kenapa_salah": "Rumus penulisan diagnosis Aktual wajib berbentuk PES (Problem b.d. Etiology d.d. Signs/Symptoms). Tanpa Penyebab, intervensi tidak memiliki akar masalah.", "rekomendasi_seharusnya": "Pilih minimal 1 Penyebab (b.d.) yang paling sesuai dengan patofisiologi atau kondisi psikososial pasien.", "kode_pedoman": "PPNI_SDKI_2017", "tingkat_keparahan": "ERROR"}, {"kode_aturan": "RULE_DOMINO_SLKI_EKSPEKTASI", "kategori": "DIAGNOSIS_SAK", "judul": "Konsistensi Ekspektasi SLKI (Menurun / Meningkat / Membaik)", "kondisi_pemicu": "slki_dir != expected_slki_dir", "penjelasan_kenapa_salah": "Arah ekspektasi SLKI tidak sesuai standar baku PPNI untuk luaran tersebut (misal: Halusinasi seharusnya Menurun, bukan Membaik; Status Nutrisi seharusnya Membaik).", "rekomendasi_seharusnya": "Ubah ekspektasi SLKI agar sesuai standar baku luaran utama pada buku SLKI PPNI.", "kode_pedoman": "PPNI_SLKI_2019", "tingkat_keparahan": "ERROR"}, {"kode_aturan": "RULE_DOMINO_SIKI_OTEK", "kategori": "DIAGNOSIS_SAK", "judul": "Kelengkapan Pilar Intervensi SIKI (O-T-E-K)", "kondisi_pemicu": "siki_o == 0 || siki_t == 0", "penjelasan_kenapa_salah": "Rencana keperawatan tidak lengkap karena mengabaikan pilar wajib Observasi (O) atau Terapeutik (T) dalam SIKI.", "rekomendasi_seharusnya": "Pilih minimal 1 tindakan Observasi dan 1 tindakan Terapeutik; lengkapi dengan Edukasi (E) dan Kolaborasi (K) sesuai kondisi pasien.", "kode_pedoman": "PPNI_SIKI_2018", "tingkat_keparahan": "WARN"}, {"kode_aturan": "RULE_ANTI_KAJI", "kategori": "REGULASI_CPPT", "judul": "Larangan Kata Kerja Pasif \"Kaji\" pada Perencanaan (P / SIKI)", "kondisi_pemicu": "text_contains(\"kaji\") in P/SIKI", "penjelasan_kenapa_salah": "Penggunaan kata \"Kaji\" pada instruksi intervensi (P) tidak operasional dan rancu dengan tahap Pengkajian awal; SIKI menggunakan kata kerja spesifik seperti Identifikasi, Monitor, atau Observasi.", "rekomendasi_seharusnya": "Ganti kata \"Kaji\" dengan kata kerja operasional SIKI: Identifikasi, Monitor, Periksa, atau Evaluasi.", "kode_pedoman": "PPNI_SIKI_2018", "tingkat_keparahan": "WARN"}, {"kode_aturan": "RULE_TIMELINE_24H", "kategori": "REGULASI_CPPT", "judul": "Batas Waktu Dokumentasi CPPT & Verifikasi DPJP Maksimal 24 Jam", "kondisi_pemicu": "delay_hours > 24", "penjelasan_kenapa_salah": "Pencatatan atau verifikasi CPPT melebihi batas waktu 24 jam melanggar standar keselamatan pasien dan kelengkapan rekam medis elektronik.", "rekomendasi_seharusnya": "Pastikan setiap asuhan dicatat real-time atau maksimal 1x24 jam setelah tindakan serta diverifikasi oleh DPJP.", "kode_pedoman": "PMK_24_2022", "tingkat_keparahan": "ERROR"}, {"kode_aturan": "RULE_MED_THP_EPS", "kategori": "FARMAKOLOGI_RSJ", "judul": "Pemantauan Gejala Ekstrapiramidal (EPS) pada Terapi Antipsikotik + THP", "kondisi_pemicu": "obat contains HALOPERIDOL/RISPERIDONE/CHLORPROMAZINE/TRIFLUOPERAZINE", "penjelasan_kenapa_salah": "Antipsikotik tipikal/atipikal berisiko menimbulkan distonia akut, akatisia, atau parkinsonism (EPS); pemberian Trihexyphenidyl (THP) menandakan perlunya observasi efek samping motorik dan antikolinergik.", "rekomendasi_seharusnya": "Dokumentasikan observasi tanda EPS (tremor, rigiditas, distonia) dan efek antikolinergik THP (mulut kering, konstipasi, retensi urin) pada kolom O serta SIKI Observasi/Kolaborasi.", "kode_pedoman": "KEMENKES_PNPK_JIWA", "tingkat_keparahan": "INFO"}, {"kode_aturan": "RULE_MED_CLOZAPINE_AGRA", "kategori": "FARMAKOLOGI_RSJ", "judul": "Kewaspadaan Agranulositosis & Sedasi pada Pengguna Clozapine", "kondisi_pemicu": "obat contains CLOZAPINE", "penjelasan_kenapa_salah": "Clozapine memiliki risiko agranulositosis, hipotensi ortostatik, dan hipersalivasi yang membutuhkan pemantauan laboratorium leukosit serta TTV berkala.", "rekomendasi_seharusnya": "Monitor suhu tubuh (tanda infeksi), tekanan darah ortostatik, serta kolaborasi pemeriksaan darah rutin sesuai PNPK Jiwa.", "kode_pedoman": "KEMENKES_PNPK_JIWA", "tingkat_keparahan": "WARN"}, {"kode_aturan": "RULE_MULTI_DIAG_PRIORITAS", "kategori": "MULTI_DIAGNOSIS", "judul": "Prioritas Penegakan Multi-Diagnosis (Aktual/ABC Mengancam Jiwa Didahulukan)", "kondisi_pemicu": "multi_diagnosis && has_risiko_before_aktual", "penjelasan_kenapa_salah": "Pada kasus multi-diagnosis (misal Risiko Perilaku Kekerasan bersama Gangguan Persepsi Sensori atau Ketidakefektifan Bersihan Jalan Napas), prioritas harus memperhatikan ancaman nyawa/keselamatan segera (ABC & Risiko Cedera Akut).", "rekomendasi_seharusnya": "Urutkan diagnosis berdasarkan kegawatan klinis (Airway-Breathing-Circulation dan keselamatan jiwa segera) sebelum diagnosis penunjang.", "kode_pedoman": "WHO_MHGAP", "tingkat_keparahan": "WARN"}], "relasi_diagnosis": [{"kode_sdki_primer": "D.0085", "kode_sdki_sekunder": "D.0146", "jenis_relasi": "KOMPLIKASI_DOMINO", "deskripsi_klinis": "Gangguan Persepsi Sensori (Halusinasi pendengaran/perintah) sering memicu Risiko Perilaku Kekerasan apabila isi halusinasi bersifat menyuruh melukai diri atau orang lain.", "kode_pedoman": "WHO_MHGAP"}, {"kode_sdki_primer": "D.0085", "kode_sdki_sekunder": "D.0121", "jenis_relasi": "ETIOLOGI_BERSAMA", "deskripsi_klinis": "Halusinasi dan waham sering berjalan bersama Isolasi Sosial karena pasien menarik diri dari interaksi nyata akibat tenggelam dalam stimulus internal.", "kode_pedoman": "PPNI_SDKI_2017"}, {"kode_sdki_primer": "D.0121", "kode_sdki_sekunder": "D.0086", "jenis_relasi": "ETIOLOGI_BERSAMA", "deskripsi_klinis": "Isolasi Sosial kerap berakar pada Harga Diri Rendah Kronis (malu, merasa tidak berharga) sehingga pasien menghindari kontak sosial.", "kode_pedoman": "PPNI_SDKI_2017"}, {"kode_sdki_primer": "D.0121", "kode_sdki_sekunder": "D.0109", "jenis_relasi": "KOMPLIKASI_DOMINO", "deskripsi_klinis": "Pasien Isolasi Sosial atau Depresi berat berisiko mengalami Defisit Perawatan Diri akibat penurunan minat dan energi melakukan aktivitas kebersihan diri.", "kode_pedoman": "PPNI_SDKI_2017"}, {"kode_sdki_primer": "D.0146", "kode_sdki_sekunder": "D.0135", "jenis_relasi": "KONFIRMASI_SILANG", "deskripsi_klinis": "Perlu dibedakan antara Risiko Perilaku Kekerasan (D.0146) dan Risiko Bunuh Diri (D.0135) atau kedua diagnosis ditegakkan bersamaan bila ada isyarat mencederai diri dan orang lain.", "kode_pedoman": "WHO_MHGAP"}, {"kode_sdki_primer": "D.0001", "kode_sdki_sekunder": "D.0005", "jenis_relasi": "PRIORITAS_ABC", "deskripsi_klinis": "Pada gangguan respirasi, Bersihan Jalan Napas Tidak Efektif (D.0001) dan Pola Napas Tidak Efektif (D.0005) harus dievaluasi berurutan sesuai prioritas ABC (Airway sebelum Breathing).", "kode_pedoman": "PPNI_SDKI_2017"}, {"kode_sdki_primer": "D.0019", "kode_sdki_sekunder": "D.0142", "jenis_relasi": "KOMPLIKASI_DOMINO", "deskripsi_klinis": "Defisit Nutrisi (D.0019) menurunkan imunitas tubuh sehingga meningkatkan kerentanan terhadap Risiko Infeksi (D.0142).", "kode_pedoman": "PPNI_SDKI_2017"}, {"kode_sdki_primer": "D.0130", "kode_sdki_sekunder": "D.0023", "jenis_relasi": "KOMPLIKASI_DOMINO", "deskripsi_klinis": "Hipertermia (D.0130) meningkatkan kehilangan cairan melalui evaporasi sehingga berisiko memicu Hipovolemia (D.0023) bila asupan cairan tidak adekuat.", "kode_pedoman": "PPNI_SDKI_2017"}], "profil_obat_rsj": [{"nama_obat": "TRIHEXIPHENIDYL 2 MG (THP)", "kelas_farmakologi": "Antikolinergik / Anti-Parkinson (Pencegah EPS)", "total_rx_2026": 16834, "efek_samping_kunci": "Mulut kering, pandangan kabur, konstipasi, retensi urin, takikardia, pusing.", "implikasi_keperawatan_sdki": "D.0085 / D.0146 (terapi penyerta antipsikotik); pantau risiko konstipasi/retensi.", "intervensi_siki_kunci": "Observasi efek antikolinergik & tanda EPS; Edukasi kepatuhan minum obat.", "kode_pedoman": "KEMENKES_PNPK_JIWA"}, {"nama_obat": "CHLORPROMAZINE 100", "kelas_farmakologi": "Antipsikotik Tipikal (Fenotiazin Potensi Rendah)", "total_rx_2026": 6858, "efek_samping_kunci": "Hipotensi ortostatik, sedasi kuat, mulut kering, fotosensitivitas, EPS.", "implikasi_keperawatan_sdki": "D.0085, D.0146, D.0055 (Gangguan Pola Tidur); risiko jatuh akibat hipotensi ortostatik.", "intervensi_siki_kunci": "Monitor TD posisi baring-berdiri; Edukasi bangun perlahan dari tempat tidur.", "kode_pedoman": "KEMENKES_PNPK_JIWA"}, {"nama_obat": "RISPERIDONE 2 MG", "kelas_farmakologi": "Antipsikotik Atipikal (SDA)", "total_rx_2026": 6517, "efek_samping_kunci": "Kenaikan berat badan, hiperprolaktinemia, sedasi ringan, EPS pada dosis tinggi.", "implikasi_keperawatan_sdki": "D.0085 (Gangguan Persepsi Sensori), D.0146 (RPK).", "intervensi_siki_kunci": "Monitor kepatuhan regimen terapeutik, evaluasi penurunan frekuensi halusinasi.", "kode_pedoman": "KEMENKES_PNPK_JIWA"}, {"nama_obat": "DIVALPROEX SODIUM 250 MG", "kelas_farmakologi": "Mood Stabilizer / Antikonvulsan", "total_rx_2026": 5829, "efek_samping_kunci": "Mual, tremor, peningkatan enzim hati, mengantuk, trombositopenia.", "implikasi_keperawatan_sdki": "D.0146 (RPK pada gangguan afektif bipolar), D.0019 (risiko gangguan cerna).", "intervensi_siki_kunci": "Monitor tanda perdarahan/gangguan GI; Kolaborasi pemantauan fungsi hati.", "kode_pedoman": "KEMENKES_PNPK_JIWA"}, {"nama_obat": "RISPERIDONE 3 MG", "kelas_farmakologi": "Antipsikotik Atipikal (SDA)", "total_rx_2026": 5430, "efek_samping_kunci": "Sedasi, EPS bergantung dosis, hipotensi ringan, gangguan metabolik.", "implikasi_keperawatan_sdki": "D.0085 (Gangguan Persepsi Sensori), D.0146.", "intervensi_siki_kunci": "Observasi respons psikotik dan gejala EPS; Edukasi keluarga dukungan minum obat.", "kode_pedoman": "KEMENKES_PNPK_JIWA"}, {"nama_obat": "FLUOXETINE 20 MG", "kelas_farmakologi": "Antidepresan SSRI", "total_rx_2026": 5383, "efek_samping_kunci": "Insomnia atau agitasi awal, mual, sakit kepala, aktivasi ide bunuh diri fase awal.", "implikasi_keperawatan_sdki": "D.0135 (Risiko Bunuh Diri), D.0121 (Isolasi Sosial), D.0086 (Harga Diri Rendah).", "intervensi_siki_kunci": "Monitor ketat ide bunuh diri pada 2 minggu pertama terapi; Edukasi efek tertunda 2-4 minggu.", "kode_pedoman": "WHO_MHGAP"}, {"nama_obat": "SERTRALINE 50 MG", "kelas_farmakologi": "Antidepresan SSRI", "total_rx_2026": 2792, "efek_samping_kunci": "Mual, diare ringan, gangguan tidur, pusing.", "implikasi_keperawatan_sdki": "D.0135, D.0121, D.0080 (Ansietas).", "intervensi_siki_kunci": "Monitor perubahan mood dan pola tidur; Libatkan keluarga dalam pemantauan.", "kode_pedoman": "KEMENKES_PNPK_JIWA"}, {"nama_obat": "HALOPERIDOL 5 MG", "kelas_farmakologi": "Antipsikotik Tipikal (Butirofenon Potensi Tinggi)", "total_rx_2026": 2651, "efek_samping_kunci": "Risiko tinggi EPS (distonia akut, akatisia, tardive dyskinesia), pemanjangan QTc.", "implikasi_keperawatan_sdki": "D.0146 (RPK / gaduh gelisah), D.0085 (Halusinasi).", "intervensi_siki_kunci": "Observasi ketat distonia leher/mata/lidah & akatisia; Kolaborasi pemberian THP bila muncul EPS.", "kode_pedoman": "KEMENKES_PNPK_JIWA"}, {"nama_obat": "CLOZAPINE 25 MG", "kelas_farmakologi": "Antipsikotik Atipikal (Skizofrenia Resisten)", "total_rx_2026": 2540, "efek_samping_kunci": "Agranulositosis, hipersalivasi, sedasi berat, hipotensi ortostatik, miokarditis.", "implikasi_keperawatan_sdki": "D.0085 (resisten terapi), risiko infeksi (D.0142) jika leukopenia.", "intervensi_siki_kunci": "Monitor demam/sakit tenggorokan (tanda agranulositosis) dan TTV; Kolaborasi cek leukosit.", "kode_pedoman": "KEMENKES_PNPK_JIWA"}, {"nama_obat": "LORAZEPAM 2 MG", "kelas_farmakologi": "Benzodiazepin (Anxiolitik / Sedatif)", "total_rx_2026": 1742, "efek_samping_kunci": "Sedasi berlebih, ataksia, risiko jatuh, ketergantungan pada pemakaian jangka panjang.", "implikasi_keperawatan_sdki": "D.0080 (Ansietas), D.0146 (agitasi akut), D.0055 (Gangguan Pola Tidur).", "intervensi_siki_kunci": "Observasi tingkat kesadaran dan risiko jatuh; Edukasi hindari penghentian mendadak.", "kode_pedoman": "KEMENKES_PNPK_JIWA"}]};
+
+    const SCENARIO_BANK = [
+      {
+        id: 'sim_tunggal_jiwa_exp',
+        level: 'Tunggal',
+        format: 'Eksplisit',
+        title: 'Kasus Tunggal Jiwa (Eksplisit): Halusinasi Pendengaran (D.0085)',
+        vignette: 'Ny. R (29 th) dirawat di Ruang Akut RSJ dengan keluhan sering mendengar suara bisikan pria yang menyuruhnya marah pada malam hari. Pasien tampak bicara sendiri, menoleh ke sudut ruangan, dan melamun. Riwayat putus obat antipsikotik 1 bulan lalu.',
+        targetDiagnoses: ['D.0085'],
+        obatPreset: ['RISPERIDONE 2 MG', 'TRIHEXIPHENIDYL 2 MG (THP)'],
+        idealMap: {
+          'D.0085': {
+            penyebab: ['Hipoksia serebral'],
+            s_mayor: ['Mendengar suara bisikan atau melihat bayangan'],
+            o_mayor: ['Distorsi sensori', 'Respons tidak sesuai', 'Bersikap seolah mendengar, melihat, mengecap, meraba, atau mencium sesuatu'],
+            slkiDir: 'Membaik',
+            siki_o: ['Monitor perilaku yang mengidentifikasi halusinasi', 'Monitor isi halusinasi (mis. kekerasan atau membahayakan diri)'],
+            siki_t: ['Pertahankan lingkungan yang aman', 'Hindari perdebatan tentang validitas halusinasi']
+          }
+        }
+      },
+      {
+        id: 'sim_tunggal_fisik_exp',
+        level: 'Tunggal',
+        format: 'Eksplisit',
+        title: 'Kasus Tunggal Fisik (Eksplisit): Risiko Infeksi Pasca Luka (D.0142)',
+        vignette: 'Tn. B (45 th) memiliki luka robek post-penjahitan di lengan bawah hari ke-1 akibat kecelakaan ringan di ruang rawat. Belum ada pus atau demam, namun pasien memiliki riwayat Diabetes Melitus dan terpasang infus perifer.',
+        targetDiagnoses: ['D.0142'],
+        obatPreset: [],
+        idealMap: {
+          'D.0142': {
+            faktor_risiko: ['Penyakit kronis (Mis. Diabetes Melitus)', 'Efek prosedur invasif'],
+            slkiDir: 'Menurun',
+            siki_o: ['Monitor tanda dan gejala infeksi lokal dan sistemik'],
+            siki_t: ['Pertahankan teknik aseptik pada pasien berisiko tinggi']
+          }
+        }
+      },
+      {
+        id: 'sim_tunggal_jiwa_imp',
+        level: 'Tunggal',
+        format: 'Naratif Implisit',
+        title: 'Kasus Tunggal Jiwa (Naratif Implisit): Agitasi & Ancaman Kekerasan',
+        vignette: 'Tn. K (34 th) dibawa ke IGD RSJ oleh keluarga karena berteriak-teriak, mengepalkan tangan, mata melotot, dan mengancam akan memecahkan kaca rumah setelah bertengkar. Belum memukul siapa pun saat di IGD, namun tampak sangat tegang dan riwayat pernah memukul tetangga 6 bulan lalu.',
+        targetDiagnoses: ['D.0146'],
+        obatPreset: ['HALOPERIDOL 5 MG', 'DIAZEPAM INJEKSI 5MG / ML'],
+        idealMap: {
+          'D.0146': {
+            faktor_risiko: ['Riwayat perilaku kekerasan', 'Alam perasaan depresi'],
+            slkiDir: 'Menurun',
+            siki_o: ['Monitor adanya benda yang berpotensi membahayakan (mis. benda tajam, tali)'],
+            siki_t: ['Pertahankan lingkungan bebas dari bahaya secara rutin']
+          }
+        }
+      },
+      {
+        id: 'sim_ganda_jiwa_exp',
+        level: 'Ganda',
+        format: 'Eksplisit',
+        title: 'Kasus Ganda Jiwa (Eksplisit): Halusinasi (D.0085) + Isolasi Sosial (D.0121)',
+        vignette: 'Sdr. M (24 th) sering mendengar suara ejekan dari luar jendela, tampak senyum-senyum sendiri, lalu memilih mengurung diri di pojok kamar, menolak diajak makan bersama, dan menjawab singkat tanpa kontak mata.',
+        targetDiagnoses: ['D.0085', 'D.0121'],
+        obatPreset: ['RISPERIDONE 3 MG', 'TRIHEXIPHENIDYL 2 MG (THP)'],
+        idealMap: {}
+      },
+      {
+        id: 'sim_ganda_jiwa_imp',
+        level: 'Ganda',
+        format: 'Naratif Implisit',
+        title: 'Kasus Ganda Jiwa (Naratif Implisit): Menarik Diri & Merasa Tidak Berguna',
+        vignette: 'Nn. L (27 th) dirawat hari ke-4. Saat diajak berinteraksi ia menunduk, suara pelan, mengatakan "Saya ini cuma beban keluarga, tidak ada gunanya hidup di rumah", menolak bergabung terapi aktivitas kelompok, dan selalu makan di sudut ruang.',
+        targetDiagnoses: ['D.0121', 'D.0086'],
+        obatPreset: ['SERTRALINE 50 MG'],
+        idealMap: {}
+      },
+      {
+        id: 'sim_ganda_fisik_exp',
+        level: 'Ganda',
+        format: 'Eksplisit',
+        title: 'Kasus Ganda Fisik (Eksplisit): Bersihan Jalan Napas (D.0001) + Pola Napas (D.0005)',
+        vignette: 'Tn. H (58 th) perokok berat mengeluh sesak napas, batuk berdahak kental sulit keluar, terdengar ronkhi basah di kedua lapang paru, RR 28 x/mnt, tampak penggunaan otot bantu napas dan pernapasan cuping hidung.',
+        targetDiagnoses: ['D.0001', 'D.0005'],
+        obatPreset: [],
+        idealMap: {}
+      },
+      {
+        id: 'sim_kompleks_jiwa_fisik_exp',
+        level: 'Kompleks',
+        format: 'Eksplisit',
+        title: 'Kasus Kompleks (Eksplisit): Halusinasi Resisten + Risiko Infeksi + Clozapine',
+        vignette: 'Tn. D (39 th) skizofrenia resisten terapi mendapat Clozapine 25 mg. Pasien masih mendengar bisikan, terdapat luka lecet terinfeksi ringan di kaki kanan, dan mengeluh nyeri tenggorokan ringan sejak kemarin.',
+        targetDiagnoses: ['D.0085', 'D.0142'],
+        obatPreset: ['CLOZAPINE 25 MG', 'TRIHEXIPHENIDYL 2 MG (THP)'],
+        idealMap: {}
+      },
+      {
+        id: 'sim_kompleks_jiwa_fisik_imp',
+        level: 'Kompleks',
+        format: 'Naratif Implisit',
+        title: 'Kasus Kompleks (Naratif Implisit): Ide Mengakhiri Hidup + Penurunan BB + SSRI',
+        vignette: 'Ny. A (36 th) dirawat karena depresi berat. Mengatakan "Lebih baik saya pergi selamanya supaya tidak menyusahkan anak-anak". Tidak mau makan 5 hari, BB turun 4 kg dalam 1 bulan, mukosa bibir kering, mendapat Fluoxetine 20 mg.',
+        targetDiagnoses: ['D.0135', 'D.0019'],
+        obatPreset: ['FLUOXETINE 20 MG', 'LORAZEPAM 2 MG'],
+        idealMap: {}
+      }
+    ];
+
+    let simState = {
+      mode: 'A', // 'A' = Manual, 'B' = Prototipe CPPT SIMRS UAT
+      filterLevel: 'ALL',
+      filterFormat: 'ALL',
+      searchQuery: '',
+      scenarioId: 'sim_tunggal_jiwa_exp',
+      selectedDiagCodes: ['D.0085'],
+      diagInputs: {}, // kode -> { penyebab, faktor_risiko, s_mayor, o_mayor, minor, kondisi, luaran_tambahan, slkiDir, siki_o, siki_t, siki_e, siki_k, customNote }
+      selectedObat: ['RISPERIDONE 2 MG', 'TRIHEXIPHENIDYL 2 MG (THP)'],
+      delayHours: 2,
+      protoDokter: 'dr. Ahmad Sp.KJ',
+      protoPerawat: 'Ns. Sinta, S.Kep',
+      protoTanggal: new Date().toISOString().slice(0, 10),
+      protoJam: '09:00',
+      protoS: '',
+      protoO: 'TD: 120/80 mmHg, N: 84 x/mnt, S: 36.6 C, RR: 20 x/mnt',
+      uatNotes: JSON.parse(localStorage.getItem('sak3s_uat_notes_v1') || '[]'),
+      uatDraftText: '',
+      lastEval: null
+    };
+
+    function getSimDiagInput(kode) {
+      if (!simState.diagInputs[kode]) {
+        const d = getVerifiedDiagItem(kode);
+        simState.diagInputs[kode] = {
+          penyebab: [], faktor_risiko: [], s_mayor: [], o_mayor: [], minor: [],
+          kondisi: [], luaran_tambahan: [],
+          slkiDir: (d.slki && d.slki.ekspektasi) || 'Membaik',
+          siki_o: [], siki_t: [], siki_e: [], siki_k: [], customNote: ''
+        };
+      }
+      return simState.diagInputs[kode];
+    }
+
+    const OfflineReasoningEngine = {
+      cite(kodePedoman) {
+        const p = (KB_MEDIS_DATA.pedoman_resmi || []).find(x => x.kode_pedoman === kodePedoman);
+        return p ? `[${p.kode_pedoman}] ${p.judul} (${p.penerbit}, ${p.tahun})` : kodePedoman;
+      },
+      fromRule(kodeAturan, detail = '') {
+        const r = (KB_MEDIS_DATA.medis_aturan || []).find(x => x.kode_aturan === kodeAturan) || {};
+        return {
+          level: r.tingkat_keparahan || 'WARN',
+          judul: r.judul || kodeAturan,
+          kenapa_salah: ((r.penjelasan_kenapa_salah || '') + (detail ? ' ' + detail : '')).trim(),
+          seharusnya: r.rekomendasi_seharusnya || '',
+          sitasi: this.cite(r.kode_pedoman || 'PPNI_SDKI_2017')
+        };
+      },
+      evaluate(scen, state) {
+        const findings = [];
+        let score = 100;
+        const pickedCodes = state.selectedDiagCodes || [];
+
+        if (pickedCodes.length === 0) {
+          return {
+            status: 'PERLU_PERBAIKAN',
+            score: 0,
+            findings: [{ level: 'ERROR', judul: 'Belum Ada Diagnosis SDKI Dipilih', kenapa_salah: 'Asesmen (A) tidak memiliki diagnosis keperawatan.', seharusnya: 'Pilih minimal 1 diagnosis SDKI yang sesuai dengan narasi skenario.', sitasi: this.cite('PPNI_SDKI_2017') }]
+          };
+        }
+
+        // Cek kesesuaian dengan target skenario
+        const missingTargets = (scen.targetDiagnoses || []).filter(t => !pickedCodes.includes(t));
+        if (missingTargets.length > 0) {
+          score -= 15 * missingTargets.length;
+          findings.push({
+            level: 'ERROR',
+            judul: 'Diagnosis Kunci Skenario Belum Terpilih (' + missingTargets.join(', ') + ')',
+            kenapa_salah: 'Gambaran klinis pada skenario mengarah kuat pada diagnosis ' + missingTargets.join(', ') + ', namun belum dicantumkan di Asesmen.',
+            seharusnya: 'Tambahkan diagnosis ' + missingTargets.join(', ') + ' agar seluruh masalah prioritas pasien tertangani.',
+            sitasi: this.cite('PPNI_SDKI_2017')
+          });
+        }
+
+        pickedCodes.forEach(kode => {
+          const d = getVerifiedDiagItem(kode);
+          const inp = getSimDiagInput(kode);
+          const bank = getDiagnosisChecklistBank(d, null);
+          const isRisiko = d.jenis_diagnosis === 'Risiko';
+          const isPromkes = d.jenis_diagnosis === 'Promosi Kesehatan';
+
+          if (isRisiko) {
+            if (inp.penyebab.length > 0 || inp.s_mayor.length > 0 || inp.o_mayor.length > 0) {
+              score -= 25;
+              findings.push(this.fromRule('RULE_DIAG_RISIKO_NO_CAUSE', `Pada ${kode}, terdeteksi ${inp.penyebab.length} Penyebab & ${inp.s_mayor.length + inp.o_mayor.length} Gejala Mayor.`));
+            }
+            if (inp.faktor_risiko.length === 0) {
+              score -= 20;
+              findings.push({ level: 'ERROR', judul: `Faktor Risiko Belum Dipilih (${kode})`, kenapa_salah: 'Diagnosis Risiko wajib memiliki minimal 1 Faktor Risiko (d.d.).', seharusnya: 'Centang minimal 1 Faktor Risiko yang relevan dari skenario.', sitasi: this.cite('PPNI_SDKI_2017') });
+            }
+          } else if (isPromkes) {
+            if (inp.penyebab.length > 0) {
+              score -= 20;
+              findings.push(this.fromRule('RULE_DIAG_PROMKES_FORMAT', `Pada ${kode}, terdeteksi pilihan Penyebab.`));
+            }
+          } else {
+            const totalMayor = (bank.s_mayor || []).length + (bank.o_mayor || []).length;
+            const selMayor = inp.s_mayor.length + inp.o_mayor.length;
+            const pct = totalMayor > 0 ? Math.round((selMayor / totalMayor) * 100) : 100;
+            if (totalMayor > 0 && pct < 80) {
+              score -= 20;
+              findings.push(this.fromRule('RULE_DIAG_AKTUAL_80', `Pada ${kode}, baru terpenuhi ${selMayor}/${totalMayor} (${pct}%).`));
+            }
+            if (inp.penyebab.length === 0) {
+              score -= 15;
+              findings.push(this.fromRule('RULE_PES_PENYEBAB_WAJIB', `Pada ${kode}, belum ada Penyebab (b.d.).`));
+            }
+          }
+
+          const expDir = (d.slki && d.slki.ekspektasi) || '';
+          if (expDir && inp.slkiDir && inp.slkiDir !== expDir) {
+            score -= 15;
+            findings.push(this.fromRule('RULE_DOMINO_SLKI_EKSPEKTASI', `Pada ${kode}, dipilih '${inp.slkiDir}', baku PPNI: '${expDir}'.`));
+          }
+          if (inp.siki_o.length === 0 || inp.siki_t.length === 0) {
+            score -= 10;
+            findings.push(this.fromRule('RULE_DOMINO_SIKI_OTEK', `Pada ${kode}, Observasi=${inp.siki_o.length}, Terapeutik=${inp.siki_t.length}.`));
+          }
+          if (inp.customNote && /\bkaji\b/i.test(inp.customNote)) {
+            score -= 5;
+            findings.push(this.fromRule('RULE_ANTI_KAJI', `Pada catatan ${kode}: "${inp.customNote}".`));
+          }
+        });
+
+        // Multi-diagnosis domino check
+        if (pickedCodes.length > 1) {
+          (KB_MEDIS_DATA.relasi_diagnosis || []).forEach(rel => {
+            if (pickedCodes.includes(rel.kode_sdki_primer) && pickedCodes.includes(rel.kode_sdki_sekunder)) {
+              findings.push({
+                level: 'INFO',
+                judul: `Relasi Klinis Domino (${rel.kode_sdki_primer} &harr; ${rel.kode_sdki_sekunder})`,
+                kenapa_salah: 'Keterkaitan patofisiologi/psikopatologi: ' + rel.deskripsi_klinis,
+                seharusnya: 'Selaraskan intervensi kedua diagnosis agar tidak tumpang tindih dan prioritas kegawatan terjaga.',
+                sitasi: this.cite(rel.kode_pedoman)
+              });
+            }
+          });
+        }
+
+        // RSJ Medication cross-check
+        const obatJoined = (state.selectedObat || []).join(' ').toUpperCase();
+        if (obatJoined) {
+          (KB_MEDIS_DATA.profil_obat_rsj || []).forEach(med => {
+            const kw = med.nama_obat.split(' ')[0];
+            if (kw && obatJoined.includes(kw)) {
+              findings.push({
+                level: 'INFO',
+                judul: `Implikasi Farmakoterapi RSJ: ${med.nama_obat}`,
+                kenapa_salah: `Efek samping kunci: ${med.efek_samping_kunci}`,
+                seharusnya: `SDKI terkait: ${med.implikasi_keperawatan_sdki} | SIKI: ${med.intervensi_siki_kunci}`,
+                sitasi: this.cite(med.kode_pedoman)
+              });
+            }
+          });
+        }
+
+        if (Number(state.delayHours) > 24) {
+          score -= 15;
+          findings.push(this.fromRule('RULE_TIMELINE_24H', `Selisih pencatatan ${state.delayHours} jam (> 24 jam).`));
+        }
+
+        score = Math.max(0, Math.min(100, score));
+        const hasErr = findings.some(f => f.level === 'ERROR');
+        if (!hasErr && findings.filter(f => f.level === 'WARN').length === 0) {
+          findings.unshift({
+            level: 'OK',
+            judul: 'Penalaran Klinis & Kepatuhan SAK 3S Valid',
+            kenapa_salah: 'Tidak ditemukan pelanggaran aturan SDKI-SLKI-SIKI maupun regulasi CPPT.',
+            seharusnya: 'Pertahankan dokumentasi autentik PPA dan verifikasi DPJP <= 24 jam.',
+            sitasi: this.cite('PMK_24_2022')
+          });
+        }
+        return { status: hasErr ? 'PERLU_PERBAIKAN' : 'VALID', score, findings };
+      }
+    };
+
+    function toggleSimulatorMode() {
+      learningMode = false; cpptMode = false; feedbackMode = false; auditMode = false; pageEditorOpen = false;
+      ['btnLearnMode','btnCpptMode','btnFeedbackMode','btnAuditMode'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.classList.remove('active-mode');
+      });
+      simMode = !simMode;
+      const btn = document.getElementById('btnSimMode');
+      if (btn) btn.classList.toggle('active-mode', simMode);
+      renderList();
+      if (simMode) renderSimulatorCenter();
+      else renderDetail();
+    }
+
+    function selectSimScenario(id) {
+      const s = SCENARIO_BANK.find(x => x.id === id);
+      if (!s) return;
+      simState.scenarioId = id;
+      simState.selectedDiagCodes = [...s.targetDiagnoses];
+      simState.selectedObat = [...(s.obatPreset || [])];
+      simState.protoS = s.vignette;
+      simState.lastEval = null;
+      renderSimulatorCenter();
+    }
+
+    function switchSimMode(m) {
+      simState.mode = m;
+      renderSimulatorCenter();
+    }
+
+    function toggleSimDiagCode(kode) {
+      const idx = simState.selectedDiagCodes.indexOf(kode);
+      if (idx === -1) simState.selectedDiagCodes.push(kode);
+      else simState.selectedDiagCodes.splice(idx, 1);
+      simState.lastEval = null;
+      renderSimulatorCenter();
+    }
+
+    function toggleSimItem(kode, field, val) {
+      const inp = getSimDiagInput(kode);
+      const arr = inp[field] || [];
+      const idx = arr.indexOf(val);
+      if (idx === -1) arr.push(val); else arr.splice(idx, 1);
+      inp[field] = arr;
+      renderSimulatorCenter();
+    }
+
+    function runSimEvaluation() {
+      const scen = SCENARIO_BANK.find(x => x.id === simState.scenarioId) || SCENARIO_BANK[0];
+      simState.lastEval = OfflineReasoningEngine.evaluate(scen, simState);
+      renderSimulatorCenter();
+    }
+
+    function fillSimIdeal() {
+      const scen = SCENARIO_BANK.find(x => x.id === simState.scenarioId) || SCENARIO_BANK[0];
+      simState.selectedDiagCodes = [...scen.targetDiagnoses];
+      simState.selectedObat = [...(scen.obatPreset || [])];
+      simState.delayHours = 2;
+      scen.targetDiagnoses.forEach(kode => {
+        const d = getVerifiedDiagItem(kode);
+        const bank = getDiagnosisChecklistBank(d, null);
+        const inp = getSimDiagInput(kode);
+        const preset = (scen.idealMap && scen.idealMap[kode]) || null;
+        if (d.jenis_diagnosis === 'Risiko') {
+          inp.faktor_risiko = preset && preset.faktor_risiko ? [...preset.faktor_risiko] : (bank.faktor_risiko || []).slice(0, 2).map(x => x.text);
+          inp.penyebab = []; inp.s_mayor = []; inp.o_mayor = [];
+        } else {
+          inp.penyebab = preset && preset.penyebab ? [...preset.penyebab] : (bank.penyebab || []).slice(0, 1).map(x => x.text);
+          inp.s_mayor = preset && preset.s_mayor ? [...preset.s_mayor] : (bank.s_mayor || []).map(x => x.text);
+          inp.o_mayor = preset && preset.o_mayor ? [...preset.o_mayor] : (bank.o_mayor || []).map(x => x.text);
+        }
+        inp.slkiDir = (d.slki && d.slki.ekspektasi) || 'Membaik';
+        inp.siki_o = preset && preset.siki_o ? [...preset.siki_o] : (bank.siki_o || []).slice(0, 2).map(x => x.text);
+        inp.siki_t = preset && preset.siki_t ? [...preset.siki_t] : (bank.siki_t || []).slice(0, 2).map(x => x.text);
+        inp.customNote = '';
+      });
+      runSimEvaluation();
+    }
+
+    function addSimUatNote() {
+      const txt = (simState.uatDraftText || '').trim();
+      if (!txt) return;
+      simState.uatNotes.unshift({ ts: new Date().toLocaleString('id-ID'), scen: simState.scenarioId, note: txt });
+      simState.uatDraftText = '';
+      localStorage.setItem('sak3s_uat_notes_v1', JSON.stringify(simState.uatNotes));
+      renderSimulatorCenter();
+    }
+
+    function renderSimChecklistAcc(kode, title, field, items, openDefault) {
+      if (!items || !items.length) return '';
+      const inp = getSimDiagInput(kode);
+      const sel = inp[field] || [];
+      return `
+        <details class="sim-acc" ${openDefault ? 'open' : ''}>
+          <summary class="sim-acc-head" style="list-style:none;">
+            <span>${esc(title)} (${sel.length}/${items.length} dipilih)</span>
+            <span style="font-size:11px; color:var(--text-muted);">Klik buka/tutup &#9662;</span>
+          </summary>
+          <div class="sim-acc-body">
+            <div class="cppt-check-grid">
+              ${items.map((it, i) => {
+                const checked = sel.includes(it.text);
+                return `<label class="cppt-check-item ${checked ? 'checked' : ''}">
+                  <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSimItem('${esc(kode)}','${field}',this.dataset.val)" data-val="${esc(it.text)}">
+                  <span>${esc(it.text)}</span>
+                </label>`;
+              }).join('')}
+            </div>
+          </div>
+        </details>`;
+    }
+
+    function renderSimulatorCenter() {
+      const scen = SCENARIO_BANK.find(x => x.id === simState.scenarioId) || SCENARIO_BANK[0];
+      const q = (simState.searchQuery || '').toLowerCase();
+      const filteredScens = SCENARIO_BANK.filter(s => {
+        if (simState.filterLevel !== 'ALL' && s.level !== simState.filterLevel) return false;
+        if (simState.filterFormat !== 'ALL' && s.format !== simState.filterFormat) return false;
+        if (q && !(s.title + ' ' + s.vignette + ' ' + s.targetDiagnoses.join(' ')).toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const evalRes = simState.lastEval || OfflineReasoningEngine.evaluate(scen, simState);
+      const allDiags = (typeof VERIFIED_DATA !== 'undefined' ? VERIFIED_DATA : []);
+
+      let workspaceHtml = '';
+      if (simState.mode === 'A') {
+        workspaceHtml = `
+          <div class="cppt-sim-section">
+            <h4><span>Mode A: Simulasi Manual &amp; Uji Penalaran Terbuka (Offline Engine)</span></h4>
+            <div style="margin-bottom:10px;">
+              <label style="font-size:12px; font-weight:700; display:block; margin-bottom:4px;">Pilih Diagnosis SDKI (Bisa Multi-Diagnosis):</label>
+              <div style="display:flex; flex-wrap:wrap; gap:6px; max-height:130px; overflow-y:auto; padding:6px; border:1px solid var(--border); border-radius:6px;">
+                ${allDiags.map(d => {
+                  const on = simState.selectedDiagCodes.includes(d.kode_sdki);
+                  return `<button type="button" class="btn ${on ? 'btn-sim active-mode' : ''}" style="font-size:11px; padding:3px 8px;" onclick="toggleSimDiagCode('${esc(d.kode_sdki)}')">${esc(d.kode_sdki)} - ${esc(d.nama_diagnosis)}</button>`;
+                }).join('')}
+              </div>
+            </div>
+            <div class="builder-row" style="margin-bottom:10px;">
+              <div>
+                <label style="font-size:11.5px; font-weight:700;">Profil Obat RSJ Pasien (Cross-Check Farmakologi):</label>
+                <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:4px;">
+                  ${(KB_MEDIS_DATA.profil_obat_rsj || []).slice(0, 6).map(m => {
+                    const on = simState.selectedObat.includes(m.nama_obat);
+                    return `<button type="button" class="btn ${on ? 'btn-cppt active-mode' : ''}" style="font-size:10.5px; padding:3px 7px;" onclick="const i=simState.selectedObat.indexOf('${esc(m.nama_obat)}'); if(i===-1)simState.selectedObat.push('${esc(m.nama_obat)}'); else simState.selectedObat.splice(i,1); renderSimulatorCenter();">${esc(m.nama_obat)}</button>`;
+                  }).join('')}
+                </div>
+              </div>
+              <div>
+                <label style="font-size:11.5px; font-weight:700;">Selisih Waktu Input CPPT (Jam — Uji PMK 24/2022 &le; 24j):</label>
+                <input type="number" min="0" max="72" class="builder-input" value="${simState.delayHours}" onchange="simState.delayHours=this.value; renderSimulatorCenter();">
+              </div>
+            </div>
+            ${simState.selectedDiagCodes.map((kode, idx) => {
+              const d = getVerifiedDiagItem(kode);
+              const bank = getDiagnosisChecklistBank(d, null);
+              const inp = getSimDiagInput(kode);
+              return `
+                <div style="border:1.5px solid #6d28d9; border-radius:8px; padding:10px; margin-bottom:10px;">
+                  <div style="font-weight:800; font-size:13px; color:#6d28d9; margin-bottom:8px;">Diagnosis #${idx+1}: ${esc(d.kode_sdki)} — ${esc(d.nama_diagnosis)} (${esc(d.jenis_diagnosis)})</div>
+                  ${d.jenis_diagnosis === 'Risiko'
+                    ? renderSimChecklistAcc(kode, 'Faktor Risiko (d.d.)', 'faktor_risiko', bank.faktor_risiko, true)
+                    : renderSimChecklistAcc(kode, 'Gejala Mayor Subjektif (S)', 's_mayor', bank.s_mayor, true)
+                      + renderSimChecklistAcc(kode, 'Gejala Mayor Objektif (O)', 'o_mayor', bank.o_mayor, true)
+                      + renderSimChecklistAcc(kode, 'Gejala Minor', 'minor', bank.minor, false)
+                      + (d.jenis_diagnosis !== 'Promosi Kesehatan' ? renderSimChecklistAcc(kode, 'Penyebab / Etiologi (b.d.)', 'penyebab', bank.penyebab, true) : '')
+                  }
+                  ${renderSimChecklistAcc(kode, 'Kondisi Klinis Terkait', 'kondisi', bank.kondisi, false)}
+                  ${renderSimChecklistAcc(kode, 'Luaran Tambahan SLKI', 'luaran_tambahan', bank.luaran_tambahan, false)}
+                  <div style="margin:8px 0;">
+                    <label style="font-size:11.5px; font-weight:700;">Ekspektasi SLKI Utama (${esc((d.slki && d.slki.luaran_utama) || '-')} | Baku: ${esc((d.slki && d.slki.ekspektasi) || '-')}):</label>
+                    <select class="builder-select" onchange="getSimDiagInput('${esc(kode)}').slkiDir=this.value; renderSimulatorCenter();">
+                      ${['Membaik','Meningkat','Menurun'].map(o => `<option value="${o}" ${inp.slkiDir===o?'selected':''}>${o}</option>`).join('')}
+                    </select>
+                  </div>
+                  ${renderSimChecklistAcc(kode, 'SIKI Observasi (O)', 'siki_o', bank.siki_o, false)}
+                  ${renderSimChecklistAcc(kode, 'SIKI Terapeutik (T)', 'siki_t', bank.siki_t, false)}
+                  <input type="text" class="builder-input" style="margin-top:6px;" placeholder="Catatan SIKI tambahan (uji larangan kata 'Kaji')..." value="${esc(inp.customNote)}" oninput="getSimDiagInput('${esc(kode)}').customNote=this.value;">
+                </div>
+              `;
+            }).join('')}
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-sim active-mode" onclick="runSimEvaluation()">&#9989; Periksa Penalaran Offline</button>
+              <button class="btn btn-primary" onclick="fillSimIdeal()">Isi Contoh Jawaban Ideal</button>
+            </div>
+          </div>
+        `;
+      } else {
+        const soapSummary = simState.selectedDiagCodes.map(k => {
+          const d = getVerifiedDiagItem(k);
+          const inp = getSimDiagInput(k);
+          return `${k} ${d.nama_diagnosis} (SLKI: ${(d.slki && d.slki.luaran_utama) || '-'} ${inp.slkiDir}${inp.luaran_tambahan.length ? ' + ' + inp.luaran_tambahan.join(', ') : ''})`;
+        }).join('\n');
+        workspaceHtml = `
+          <div class="sb-proto-wrap">
+            <div class="sb-proto-hdr">
+              <div>
+                <span class="sim-pill fmt-exp">MODE B: DUPLIKAT PENUH CPPT PERAWAT SIMRS (28 SAK + 138 LUARAN TAMBAHAN)</span>
+                <strong style="font-size:13.5px; display:block; margin-top:4px;">Antarmuka Asli 2-Kolom + Modal S/O/P/Penunjang + History CPPT &amp; Verifikasi DPJP (UAT)</strong>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <a href="./uat_cppt_simrs/index.html" target="_blank" class="btn btn-primary" style="text-decoration:none;">&#8599; Buka Duplikat Penuh CPPT Perawat SIMRS (Tab Baru)</a>
+                <button type="button" class="btn btn-cppt" onclick="const w=document.getElementById('uatEmbedIframeWrap'); if(w) w.style.display=(w.style.display==='none'?'block':'none');">Tampilkan / Sembunyikan Embed Penuh</button>
+              </div>
+            </div>
+            <div id="uatEmbedIframeWrap" style="display:block; margin-bottom:12px;">
+              <iframe src="./uat_cppt_simrs/index.html" title="Duplikat UAT CPPT Perawat SIMRS" style="width:100%; height:840px; border:2px solid #00a65a; border-radius:8px; background:#ecf0f5;"></iframe>
+            </div>
+            <details class="sim-acc">
+              <summary class="sim-acc-head" style="list-style:none;"><span>Pratinjau Cepat SOAP &amp; Panel Catatan UAT Web 3S (Ringkas)</span><span style="font-size:11px; color:var(--text-muted);">Klik buka/tutup &#9662;</span></summary>
+              <div class="sim-acc-body">
+            <div class="builder-row" style="margin-bottom:10px;">
+              <div><label style="font-size:11px; font-weight:700;">PPA / Perawat:</label><input class="builder-input" value="${esc(simState.protoPerawat)}" oninput="simState.protoPerawat=this.value"></div>
+              <div><label style="font-size:11px; font-weight:700;">DPJP:</label><input class="builder-input" value="${esc(simState.protoDokter)}" oninput="simState.protoDokter=this.value"></div>
+              <div><label style="font-size:11px; font-weight:700;">Tanggal &amp; Jam:</label><div style="display:flex; gap:4px;"><input type="date" class="builder-input" value="${esc(simState.protoTanggal)}" onchange="simState.protoTanggal=this.value"><input type="time" class="builder-input" value="${esc(simState.protoJam)}" onchange="simState.protoJam=this.value"></div></div>
+            </div>
+            <div style="margin-bottom:8px;"><label style="font-size:11.5px; font-weight:700;">(S) Subjektif (Keluhan Pasien):</label><textarea class="builder-input" rows="2" oninput="simState.protoS=this.value">${esc(simState.protoS || scen.vignette)}</textarea></div>
+            <div style="margin-bottom:8px;"><label style="font-size:11.5px; font-weight:700;">(O) Objektif (TTV &amp; Observasi):</label><input class="builder-input" value="${esc(simState.protoO)}" oninput="simState.protoO=this.value"></div>
+            <div style="margin-bottom:8px;">
+              <label style="font-size:11.5px; font-weight:700;">(A) Asesmen Diagnosis SAK (.sb-assessment-box):</label>
+              <div class="sb-assessment-box">
+                ${simState.selectedDiagCodes.map(k => {
+                  const d = getVerifiedDiagItem(k);
+                  return `<span class="sb-inline-badge">${esc(k)} - ${esc(d.nama_diagnosis)} <button type="button" onclick="toggleSimDiagCode('${esc(k)}')">x</button></span>`;
+                }).join('') || '<span style="font-size:12px; color:var(--text-muted);">Belum ada diagnosis dipilih</span>'}
+              </div>
+            </div>
+            <div style="margin-bottom:10px;">
+              <label style="font-size:11.5px; font-weight:700;">(P) Pratinjau Output CPPT Terintegrasi:</label>
+              <textarea id="simProtoSoapOut" class="builder-input" rows="5" readonly style="font-family:Consolas, monospace; font-size:11.5px;">S: ${esc(simState.protoS || scen.vignette)}
+O: ${esc(simState.protoO)} | Obat: ${esc(simState.selectedObat.join(', ') || '-')}
+A &amp; P:
+${esc(soapSummary)}</textarea>
+            </div>
+            <div style="border-top:1px solid var(--border); padding-top:10px;">
+              <strong style="font-size:12px;">Panel Catatan UAT Perawat / Tim SIMRS:</strong>
+              <div style="display:flex; gap:6px; margin-top:6px;">
+                <input class="builder-input" placeholder="Catat temuan UAT alur CPPT (mis. tombol terlalu kecil, field perlu auto-fill)..." value="${esc(simState.uatDraftText)}" oninput="simState.uatDraftText=this.value">
+                <button class="btn btn-primary" onclick="addSimUatNote()">Simpan UAT</button>
+              </div>
+              <div style="margin-top:8px; max-height:110px; overflow-y:auto; font-size:11.5px;">
+                ${simState.uatNotes.map(n => `<div style="padding:4px 0; border-bottom:1px dashed var(--border);"><strong>[${esc(n.ts)} | ${esc(n.scen)}]</strong> ${esc(n.note)}</div>`).join('') || '<span style="color:var(--text-muted);">Belum ada catatan UAT tersimpan.</span>'}
+              </div>
+            </div>
+              </div>
+            </details>
+          </div>
+        `;
+      }
+
+      document.getElementById('detailView').innerHTML = `
+        <div class="detail-card">
+          <div class="card-header">
+            <div class="header-left">
+              <div class="badge-row">
+                <span class="badge-code" style="background:#6d28d9; color:#fff;">SIMULATOR KASUS SAK 3S + BASIS MEDIS OFFLINE</span>
+                <span class="badge-verif">${SCENARIO_BANK.length} Skenario | 100% Offline</span>
+              </div>
+              <h2 class="diagnosis-headline">&#127919; Simulator Penalaran Klinis &amp; Prototipe UAT CPPT</h2>
+              <p style="font-size:12.5px; color:var(--text-muted); margin-top:4px;">Uji ketepatan penegakan diagnosis (Tunggal, Ganda, Kompleks; Eksplisit &amp; Naratif Implisit) lengkap dengan alasan klinis dan sitasi pedoman resmi.</p>
+            </div>
+            <div class="action-buttons">
+              <button class="btn" onclick="toggleSimulatorMode()">&larr; Kembali ke Daftar 3S</button>
+            </div>
+          </div>
+
+          <div class="sim-mode-bar">
+            <strong style="font-size:12px;">Pilih Mode:</strong>
+            <button class="btn ${simState.mode === 'A' ? 'btn-sim active-mode' : ''}" onclick="switchSimMode('A')">Mode A: Simulasi Manual &amp; Penalaran</button>
+            <button class="btn ${simState.mode === 'B' ? 'btn-cppt active-mode' : ''}" onclick="switchSimMode('B')">Mode B: Prototipe Form CPPT SIMRS (UAT)</button>
+          </div>
+
+          <div class="sim-filter-bar">
+            <input type="text" class="builder-input" placeholder="Cari kata kunci skenario (mis. halusinasi, clozapine, luka, bunuh diri)..." value="${esc(simState.searchQuery)}" oninput="simState.searchQuery=this.value; renderSimulatorCenter();">
+            <select class="builder-select" onchange="simState.filterLevel=this.value; renderSimulatorCenter();">
+              <option value="ALL" ${simState.filterLevel==='ALL'?'selected':''}>Semua Level (Tunggal/Ganda/Kompleks)</option>
+              <option value="Tunggal" ${simState.filterLevel==='Tunggal'?'selected':''}>Level 1: Tunggal</option>
+              <option value="Ganda" ${simState.filterLevel==='Ganda'?'selected':''}>Level 2: Ganda</option>
+              <option value="Kompleks" ${simState.filterLevel==='Kompleks'?'selected':''}>Level 3: Kompleks</option>
+            </select>
+            <select class="builder-select" onchange="simState.filterFormat=this.value; renderSimulatorCenter();">
+              <option value="ALL" ${simState.filterFormat==='ALL'?'selected':''}>Semua Format Kasus</option>
+              <option value="Eksplisit" ${simState.filterFormat==='Eksplisit'?'selected':''}>Eksplisit</option>
+              <option value="Naratif Implisit" ${simState.filterFormat==='Naratif Implisit'?'selected':''}>Naratif Implisit</option>
+            </select>
+          </div>
+
+          <div class="sim-scenario-grid">
+            ${filteredScens.map(s => `
+              <button type="button" class="sim-scen-card ${s.id === scen.id ? 'active' : ''}" onclick="selectSimScenario('${esc(s.id)}')">
+                <div style="margin-bottom:5px;">
+                  <span class="sim-pill lvl-${s.level.toLowerCase()}">${esc(s.level)}</span>
+                  <span class="sim-pill ${s.format === 'Eksplisit' ? 'fmt-exp' : 'fmt-imp'}">${esc(s.format)}</span>
+                </div>
+                <div style="font-weight:800; font-size:12.5px; margin-bottom:4px;">${esc(s.title)}</div>
+                <div style="font-size:11.5px; color:var(--text-muted);">${esc(s.vignette.slice(0, 110))}...</div>
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="notice-banner" style="margin-bottom:14px; border-left:4px solid #6d28d9;">
+            <div>
+              <strong>Vignette Kasus Aktif (${esc(scen.level)} &bull; ${esc(scen.format)}):</strong><br>
+              ${esc(scen.vignette)}
+            </div>
+          </div>
+
+          ${workspaceHtml}
+
+          <div class="cppt-sim-section" style="margin-top:14px; border:1.5px solid #6d28d9;">
+            <h4>
+              <span>Hasil Evaluasi Penalaran Klinis Offline</span>
+              <span class="cppt-score-pill ${evalRes.score >= 85 ? 'good' : (evalRes.score >= 60 ? 'mid' : 'low')}">Skor: ${evalRes.score} / 100 (${esc(evalRes.status)})</span>
+            </h4>
+            ${evalRes.findings.map(f => `
+              <div class="sim-finding-card ${esc(f.level)}">
+                <div style="font-weight:800; margin-bottom:4px;">[${esc(f.level)}] ${esc(f.judul)}</div>
+                <div><strong>Kenapa salah / catatan klinis:</strong> ${esc(f.kenapa_salah)}</div>
+                <div><strong>Apa yang seharusnya:</strong> ${esc(f.seharusnya)}</div>
+                <div style="font-size:11px; color:var(--text-muted); margin-top:3px;"><strong>Sitasi Resmi:</strong> ${esc(f.sitasi)}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
   </script>
 </body>
 </html>

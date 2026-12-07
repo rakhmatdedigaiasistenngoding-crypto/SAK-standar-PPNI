@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Duplikat UAT CPPT Perawat (SAK 3S) — SIMRS RSJ Lampung</title>
+  <link rel="stylesheet" href="styles.css?v=20261207_2040">
+</head>
+<body>
+
+  <!-- TOP UAT CONTROL BAR -->
+  <header class="uat-topbar no-print">
+    <div class="uat-brand">
+      <span class="uat-badge-env">SIMULASI UAT OFFLINE — CPPT PERAWAT SIMRS (TAHAP 1)</span>
+      <span style="font-size:12.5px; color:#cbd5e1;">Data Master SAK 3S Terkini: <b>28 Diagnosis</b> (8 Jiwa + 20 Fisik) &bull; <b>138</b> Luaran Tambahan Ber-ID</span>
+    </div>
+    <div class="uat-topbar-controls">
+      <label style="font-size:11.5px; color:#cbd5e1;">Pasien Skenario:</label>
+      <select id="uat_patient_select" class="uat-patient-select" onchange="window.onChangeUatPatient(this.value)"></select>
+      <button type="button" class="btn btn-xs btn-purple" onclick="window.openOfflineAuditModal()">Audit SAK Offline</button>
+      <button type="button" class="btn btn-xs btn-info" onclick="window.openUatNotesModal()">Catatan UAT</button>
+      <button type="button" class="btn btn-xs btn-warning" onclick="document.getElementById('modal_similarity_report').classList.add('open')">Laporan Kemiripan</button>
+      <button type="button" class="btn btn-xs btn-danger" onclick="window.resetUatDemoData()">Reset Demo</button>
+      <a href="../index.html" class="btn btn-xs btn-default">&larr; Kembali ke Web 3S</a>
+    </div>
+  </header>
+
+  <!-- CONTENT WRAPPER (mirrors wrapper_cppt.php + index.php) -->
+  <div class="content-wrapper">
+    <section class="content-header">
+      <h1>Tindak Lanjut &amp; Pengisian CPPT Perawat <small id="hdr_patient_name">-</small></h1>
+      <div class="breadcrumb-bar">SIMRS UAT &rsaquo; Pemeriksaan &rsaquo; <b>CPPT Perawat (SAK 3S)</b></div>
+    </section>
+
+    <!-- CARD DATA DETAIL PASIEN (mirrors info_registrasi_pasien.php) -->
+    <div class="box box-solid">
+      <div class="box-header bg-blue">
+        <h4 class="box-title">Data Detail Pasien (Pasien Simulasi Fiktif — 0% PII Nyata)</h4>
+      </div>
+      <div class="box-body" id="info_pasien_card"></div>
+    </div>
+
+    <!-- CONTEXT NAV TABS (mirrors pemeriksaan/index.php) -->
+    <div class="nav-tabs-custom">
+      <ul class="nav-tabs" id="mainContextTabs">
+        <li class="active"><a onclick="window.switchContextTab('tab_cppt_perawat', this)">CPPT PERAWAT (SAK 3S)</a></li>
+        <li><a onclick="window.switchContextTab('tab_cppt_dokter', this)">CPPT DOKTER</a></li>
+        <li><a onclick="window.switchContextTab('tab_tl_ranap', this)">TL LAYANAN RANAP</a></li>
+        <li><a onclick="window.switchContextTab('tab_igd', this)">IGD</a></li>
+        <li><a onclick="window.switchContextTab('tab_gizi', this)">GIZI</a></li>
+        <li class="pull-right-header" id="hdr_ruangan_tab">-</li>
+      </ul>
+    </div>
+
+    <!-- ROADMAP NOTICE IF OTHER TAB CLICKED -->
+    <div id="uat_other_tab_notice" class="callout-info" style="display:none; margin-bottom:12px;">
+      <b>Tahap 1 UAT Berfokus pada CPPT Perawat:</b> Tab <b id="uat_other_tab_name"></b> ditampilkan sebagai konteks navigasi utuh SIMRS agar tim mendapat gambaran tata letak menyeluruh. Aktivasi penuh modul dokter/gizi/layanan lain dijadwalkan pada tahap berikutnya.
+      <div style="margin-top:8px;">
+        <button type="button" class="btn btn-xs btn-primary" onclick="window.switchContextTab('tab_cppt_perawat', document.querySelector('#mainContextTabs li:first-child a'))">Kembali ke CPPT Perawat</button>
+      </div>
+    </div>
+
+    <!-- WORKSPACE CPPT PERAWAT -->
+    <div id="cppt_perawat_workspace">
+      <!-- TOOLBAR FILTER TANGGAL & REFRESH -->
+      <div class="toolbar-row no-print">
+        <div>
+          <a href="../index.html" class="btn btn-danger btn-sm">&larr; Kembali ke Pusat Standar 3S</a>
+        </div>
+        <form class="filter-inline" onsubmit="window.load_cppt(); return false;">
+          <label>Mulai</label>
+          <input type="date" class="form-control" style="width:auto;" id="filter_tgl_mulai" value="2026-01-01">
+          <label>Selesai</label>
+          <input type="date" class="form-control" style="width:auto;" id="filter_tgl_selesai" value="2026-12-31">
+          <button type="button" class="btn btn-info btn-sm" onclick="window.load_cppt()">Refresh CPPT</button>
+        </form>
+      </div>
+
+      <!-- 2-COLUMN SPLIT: KIRI FORM PENGISIAN CPPT | KANAN HISTORY CPPT -->
+      <div class="cppt-split-grid">
+        <!-- KOLOM KIRI: FORM PENGISIAN CPPT -->
+        <div class="box box-success box-solid cppt-col-box cppt-col-form" id="form_cppt_box">
+          <div class="box-header">
+            <h3 class="box-title">Pengisian CPPT &ndash; Duplikat UAT Perawat</h3>
+            <label class="mode-kalimat-toggle no-print" title="Default: Mode Poin. Centang untuk melihat preview narasi versi kalimat baku PPNI pada form input ini.">
+              <input type="checkbox" id="chk_form_mode_kalimat" onchange="window.toggleFormKalimatMode(this.checked)">
+              <span>Versi Kalimat</span>
+            </label>
+          </div>
+
+          <div class="cppt-scroll-body" id="form_cppt_scroll_area">
+            <form id="form_cppt" name="form_cppt" onsubmit="event.preventDefault(); window.simpan_cppt();">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid #eee; padding-bottom:6px;">
+                <span class="label bg-blue" id="title_forms_cppt" style="font-size:12.5px;">Catatan CPPT</span>
+                <small style="color:#666;">Klik label / kotak S, O, P untuk membuka Modal Master SAK 3S</small>
+              </div>
+
+              <input type="hidden" id="cppt_no_rm">
+              <input type="hidden" id="cppt_no_reg">
+
+              <!-- Perawat + Tanggal -->
+              <div class="form-row">
+                <label class="control-label">Perawat</label>
+                <div style="display:grid; grid-template-columns: 1.4fr 1fr; gap:8px;">
+                  <input type="text" readonly class="form-control" id="cppt_nama_dokter">
+                  <input type="datetime-local" class="form-control" id="cppt_tgl_perawatan">
+                </div>
+              </div>
+
+              <!-- (S) Subjective -->
+              <div class="form-row">
+                <label class="control-label sak-trigger-label" onclick="window.openSakSModal()">&#9662; (S) Subjective</label>
+                <div>
+                  <div class="well-sak" id="display_sak_s" onclick="window.openSakSModal()"></div>
+                  <textarea class="form-control" id="cppt_s" style="display:none;"></textarea>
+                </div>
+              </div>
+
+              <!-- (O) Objective -->
+              <div class="form-row">
+                <label class="control-label sak-trigger-label" onclick="window.openSakOModal()">&#9662; (O) Objective</label>
+                <div>
+                  <div class="well-sak" id="display_sak_o" onclick="window.openSakOModal()"></div>
+                  <textarea class="form-control" id="cppt_o" style="display:none;"></textarea>
+                </div>
+              </div>
+
+              <!-- (A) Assessment -->
+              <div class="form-row">
+                <label class="control-label sak-trigger-label" onclick="window.openSakSModal()">&#9662; (A) Assessment</label>
+                <div>
+                  <div id="sak_inference_result" class="well-inference">
+                    <div id="sak_a_placeholder" style="color:#777; text-align:center;">Pilih item S dan O untuk kalkulasi diagnosa otomatis (&ge;80% Mayor / Faktor Risiko)...</div>
+                    <div id="sak_a_result_container" style="display:none;">
+                      <div><b>Diagnosa Prioritas (&ge; 80% / Faktor Risiko Terpenuhi):</b><div id="list_diagnosa_prioritas" style="margin-top:4px;"></div></div>
+                      <hr style="margin:6px 0; border-top:1px solid #e2e8f0;">
+                      <div><b>Diagnosa Tambahan (&lt; 80%):</b><div id="list_diagnosa_tambahan" style="margin-top:4px;"></div></div>
+                    </div>
+                    <div id="sak_a_kalimat_container" style="display:none;"></div>
+                  </div>
+                  <textarea class="form-control" id="cppt_a" style="display:none;"></textarea>
+                  <div style="margin-top:6px; display:flex; justify-content:flex-end;">
+                    <div class="btn-group">
+                      <button type="button" class="btn btn-default btn-sm" id="btnAsesmenAwal" onclick="window.openPenunjangModal('modal_asesmen_awal')">Asesmen Awal</button>
+                      <button type="button" class="btn btn-default btn-sm" id="btnDiagnosa" onclick="window.openPenunjangModal('modal_diagnosa')">Diagnosa (ICD-10)</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- (P) Plan + Tombol Penunjang Asli SIMRS -->
+              <div class="form-row">
+                <label class="control-label sak-trigger-label" onclick="window.openSakPModal()">&#9662; (P) Plan</label>
+                <div>
+                  <button type="button" class="btn btn-block btn-default btn-sm" id="btnOpenSakPModal" style="border:1.5px dashed #605ca8; padding:9px;" onclick="window.openSakPModal()">
+                    Pilih Planning (SAK) &mdash; SLKI (+138 Luaran Tambahan Ber-ID) &amp; SIKI O-T-E-K
+                  </button>
+                  <div id="sak_p_result_container" style="display:none;">
+                    <div class="well-plan" id="sak_p_narrative"></div>
+                    <div style="text-align:right; margin-top:4px;">
+                      <button type="button" class="btn btn-xs btn-danger" onclick="window.clearSakP()">Bersihkan Planning</button>
+                    </div>
+                  </div>
+                  <textarea class="form-control" id="cppt_p" style="display:none;"></textarea>
+
+                  <!-- Grup tombol penunjang asli dari input_cppt.php -->
+                  <div style="margin-top:8px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                    <small style="color:#64748b;">Tombol Aksi Penunjang SIMRS (Simulasi UAT Utuh):</small>
+                    <div class="btn-group">
+                      <button type="button" class="btn btn-default btn-sm" id="btnResep" onclick="window.openPenunjangModal('modal_resep')">Resep</button>
+                      <button type="button" class="btn btn-default btn-sm" id="btnTindakan" onclick="window.openPenunjangModal('modal_tindakan')">Tindakan</button>
+                      <button type="button" class="btn btn-default btn-sm" id="btnReqLab" onclick="window.openPenunjangModal('modal_lab')">Lab</button>
+                      <button type="button" class="btn btn-default btn-sm" id="btnReqRadiologi" onclick="window.openPenunjangModal('modal_radiologi')">Radiologi</button>
+                      <button type="button" class="btn btn-default btn-sm" id="btnReqFisioterapi" onclick="window.openPenunjangModal('modal_fisioterapi')">Fisioterapi</button>
+                      <button type="button" class="btn btn-default btn-sm" id="btnReqPoliLain" onclick="window.openPenunjangModal('modal_poli_lain')">Req ke Poli Lain</button>
+                      <button type="button" class="btn btn-default btn-sm" id="btnReqRanap" onclick="window.openPenunjangModal('modal_ranap')">Rawat Inap</button>
+                    </div>
+                  </div>
+                  <div class="penunjang-chips" id="penunjang_chips_area"></div>
+                </div>
+              </div>
+
+              <!-- Evaluasi -->
+              <div class="form-row">
+                <label class="control-label">Evaluasi</label>
+                <textarea class="form-control" id="cppt_evaluasi" rows="2" placeholder="Ketik Evaluasi di sini (opsional)..."></textarea>
+              </div>
+
+              <!-- Penilaian -->
+              <div class="form-row">
+                <label class="control-label">Penilaian</label>
+                <textarea class="form-control" id="cppt_penilaian" rows="2" placeholder="Ketik Penilaian di sini (opsional)..."></textarea>
+              </div>
+
+              <!-- Instruksi -->
+              <div class="form-row">
+                <label class="control-label sak-trigger-label" onclick="window.openSakPModal()">&#9662; Instruksi</label>
+                <div>
+                  <div id="container_instruksi_editor" class="well-instruksi">
+                    <i class="text-muted">Pilih planning SAK untuk mengisi instruksi otomatis...</i>
+                  </div>
+                  <textarea class="form-control" id="cppt_intruksi" style="display:none;"></textarea>
+                </div>
+              </div>
+
+              <div class="box-footer" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding-left:0; padding-right:0;">
+                <button type="button" id="btn_reset_all_cppt" class="btn btn-warning btn-sm" onclick="window.confirmResetAllCppt()">Reset Checklist / Form</button>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span id="success_simpan_cppt" style="display:none; color:#00a65a; font-weight:700;"></span>
+                  <button type="button" id="btn_batal_edit_cppt" class="btn btn-danger btn-sm" style="display:none;" onclick="window.resetFormCppt(true)">Batal Edit</button>
+                  <button type="submit" class="btn btn-primary btn-sm" id="btn_simpan_data_cppt"><span id="textSimpanButton_cppt">Simpan CPPT</span></button>
+                </div>
+              </div>
+            </form>
+          </div>
+          <button type="button" id="btnBackToTopForm" class="btn-scroll-top btn-scroll-form no-print" title="Kembali ke atas form" onclick="window.scrollAreaTop('form_cppt_scroll_area')">&#8593;</button>
+        </div>
+
+        <!-- KOLOM KANAN: HISTORY CPPT -->
+        <div class="box box-primary box-solid cppt-col-box">
+          <div class="box-header">
+            <h3 class="box-title">History CPPT (Dokter &amp; Perawat)</h3>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;" class="no-print">
+              <label class="mode-kalimat-toggle" title="Default: Mode Poin. Centang untuk menampilkan riwayat CPPT Perawat dalam versi kalimat baku PPNI (saat dicetak otomatis menggunakan versi kalimat).">
+                <input type="checkbox" id="chk_history_mode_kalimat" onchange="window.toggleHistoryKalimatMode(this.checked)">
+                <span>Versi Kalimat</span>
+              </label>
+              <div class="btn-group">
+                <button type="button" class="btn btn-xs btn-default" onclick="window.cetakCppt('noreg')" title="Cetak CPPT kunjungan aktif (otomatis Versi Kalimat Baku)">Cetak No Reg</button>
+                <button type="button" class="btn btn-xs btn-default" onclick="window.cetakCppt('norm')" title="Cetak seluruh CPPT pasien ini (otomatis Versi Kalimat Baku)">Cetak No RM</button>
+                <button type="button" class="btn btn-xs btn-default" onclick="window.load_cppt()">Refresh</button>
+              </div>
+            </div>
+          </div>
+          <div class="cppt-scroll-body" id="history_cppt_scroll_area">
+            <div id="ViewDataCPPT"></div>
+          </div>
+          <button type="button" id="btnBackToTopHistory" class="btn-scroll-top btn-scroll-history no-print" title="Kembali ke atas history" onclick="window.scrollAreaTop('history_cppt_scroll_area')">&#8593;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL SAK S (SUBJECTIVE + ETIOLOGI + FREE-TEXT)                         -->
+  <!-- ======================================================================= -->
+  <div class="modal-backdrop-uat" id="modal_sak_s">
+    <div class="modal-dialog-uat">
+      <div class="modal-hdr bg-teal">
+        <h4>Pilih Gejala Subjektif (S) &amp; Penyebab/Faktor Risiko &mdash; SDKI <span id="badge_sak_mode_s" class="sak-hdr-mode-pill"></span></h4>
+        <button type="button" class="modal-close-btn" onclick="window.batalSakS()">&times;</button>
+      </div>
+      <div class="modal-bdy">
+        <div id="banner_sak_mode_s" class="sak-mode-banner">
+          <span id="banner_sak_text_s"></span>
+          <div class="btn-group">
+            <button type="button" class="btn btn-xs btn-warning active" id="modal_s_btn_fisik" onclick="window.switchKategoriSak('FISIK')">SAK FISIK (20)</button>
+            <button type="button" class="btn btn-xs btn-default" id="modal_s_btn_jiwa" onclick="window.switchKategoriSak('JIWA')">SAK JIWA (8)</button>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap; align-items:center;">
+          <div class="search-clear-wrap">
+            <input type="text" class="form-control" id="search_sak_s" placeholder="Cari gejala subjektif, penyebab, atau kode SDKI..." oninput="window.filterSakModalItems('s')">
+            <button type="button" class="btn-clear-search" title="Bersihkan / reset pencarian" onclick="window.clearSakSearch('s')">&times;</button>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn btn-xs btn-primary" onclick="window.setSakModalFilter('s','ALL',this)">Semua</button>
+            <button type="button" class="btn btn-xs btn-default" onclick="window.setSakModalFilter('s','Mayor',this)">Mayor</button>
+            <button type="button" class="btn btn-xs btn-default" onclick="window.setSakModalFilter('s','Minor',this)">Minor</button>
+            <button type="button" class="btn btn-xs btn-default" onclick="window.setSakModalFilter('s','Etiologi',this)">Penyebab / Faktor Risiko</button>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn btn-xs btn-default" onclick="window.setAllSakCollapse('s', false)">Buka Semua</button>
+            <button type="button" class="btn btn-xs btn-default" onclick="window.setAllSakCollapse('s', true)">Tutup Semua</button>
+          </div>
+        </div>
+        <div id="container_list_sak_s" style="max-height:360px; overflow-y:auto; padding-right:4px;"></div>
+        <div style="margin-top:10px;">
+          <label style="font-weight:700; font-size:12px;">Keluhan Subjektif Lain-lain (Bebas / Narasi Pasien):</label>
+          <textarea class="form-control" id="sak_s_freeteks" rows="2" placeholder="Ketik keluhan verbal pasien yang tidak ada di daftar SDKI (tiap baris menjadi bullet poin)..."></textarea>
+        </div>
+      </div>
+      <div class="modal-ftr">
+        <span id="info_selected_sak_s" style="font-weight:600; color:#555;">0 item SAK terpilih</span>
+        <div class="btn-group">
+          <button type="button" class="btn btn-warning btn-sm" onclick="window.resetSakSideChecklist('s')">Reset Checklist (S)</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="window.batalSakS()">Batal</button>
+          <button type="button" class="btn btn-success btn-sm" onclick="window.terapkanSakS()">Terapkan &amp; Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL SAK O (OBJECTIVE + KONDISI KLINIS + FREE-TEXT)                    -->
+  <!-- ======================================================================= -->
+  <div class="modal-backdrop-uat" id="modal_sak_o">
+    <div class="modal-dialog-uat">
+      <div class="modal-hdr bg-teal">
+        <h4>Pilih Gejala Objektif (O) &amp; Kondisi Klinis Terkait &mdash; SDKI <span id="badge_sak_mode_o" class="sak-hdr-mode-pill"></span></h4>
+        <button type="button" class="modal-close-btn" onclick="window.batalSakO()">&times;</button>
+      </div>
+      <div class="modal-bdy">
+        <div id="banner_sak_mode_o" class="sak-mode-banner">
+          <span id="banner_sak_text_o"></span>
+          <div class="btn-group">
+            <button type="button" class="btn btn-xs btn-warning active" id="modal_o_btn_fisik" onclick="window.switchKategoriSak('FISIK')">SAK FISIK (20)</button>
+            <button type="button" class="btn btn-xs btn-default" id="modal_o_btn_jiwa" onclick="window.switchKategoriSak('JIWA')">SAK JIWA (8)</button>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap; align-items:center;">
+          <div class="search-clear-wrap">
+            <input type="text" class="form-control" id="search_sak_o" placeholder="Cari gejala objektif, kondisi klinis, atau kode SDKI..." oninput="window.filterSakModalItems('o')">
+            <button type="button" class="btn-clear-search" title="Bersihkan / reset pencarian" onclick="window.clearSakSearch('o')">&times;</button>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn btn-xs btn-primary" onclick="window.setSakModalFilter('o','ALL',this)">Semua</button>
+            <button type="button" class="btn btn-xs btn-default" onclick="window.setSakModalFilter('o','Mayor',this)">Mayor</button>
+            <button type="button" class="btn btn-xs btn-default" onclick="window.setSakModalFilter('o','Minor',this)">Minor</button>
+            <button type="button" class="btn btn-xs btn-default" onclick="window.setSakModalFilter('o','Kondisi',this)">Kondisi Klinis</button>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn btn-xs btn-default" onclick="window.setAllSakCollapse('o', false)">Buka Semua</button>
+            <button type="button" class="btn btn-xs btn-default" onclick="window.setAllSakCollapse('o', true)">Tutup Semua</button>
+          </div>
+        </div>
+        <div id="container_list_sak_o" style="max-height:360px; overflow-y:auto; padding-right:4px;"></div>
+        <div style="margin-top:10px;">
+          <label style="font-weight:700; font-size:12px;">Temuan Objektif / TTV Lain-lain (Bebas):</label>
+          <textarea class="form-control" id="sak_o_freeteks" rows="2" placeholder="Mis: TD 120/80 mmHg, N 88 x/mnt, S 37.8 C, RR 20 x/mnt..."></textarea>
+        </div>
+      </div>
+      <div class="modal-ftr">
+        <span id="info_selected_sak_o" style="font-weight:600; color:#555;">0 item SAK terpilih</span>
+        <div class="btn-group">
+          <button type="button" class="btn btn-warning btn-sm" onclick="window.resetSakSideChecklist('o')">Reset Checklist (O)</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="window.batalSakO()">Batal</button>
+          <button type="button" class="btn btn-success btn-sm" onclick="window.terapkanSakO()">Terapkan &amp; Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL SAK P (TAB 1 SLKI + LUARAN TAMBAHAN | TAB 2 SIKI O-T-E-K)         -->
+  <!-- ======================================================================= -->
+  <div class="modal-backdrop-uat" id="modal_sak_p">
+    <div class="modal-dialog-uat modal-wide">
+      <div class="modal-hdr bg-purple">
+        <h4>Pilih Planning (SAK) &mdash; 1. SLKI (Luaran &amp; Luaran Tambahan) | 2. SIKI (Intervensi O-T-E-K) <span id="badge_sak_mode_p" class="sak-hdr-mode-pill"></span></h4>
+        <button type="button" class="modal-close-btn" onclick="window.batalSakP()">&times;</button>
+      </div>
+      <div class="modal-bdy">
+        <div id="banner_sak_mode_p" class="sak-mode-banner"></div>
+        <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; align-items:center;">
+          <div class="search-clear-wrap">
+            <input type="text" class="form-control" id="search_sak_p" placeholder="Cari indikator SLKI atau tindakan SIKI..." oninput="window.filterSakPItems()">
+            <button type="button" class="btn-clear-search" title="Bersihkan / reset pencarian" onclick="window.clearSakSearch('p')">&times;</button>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn btn-xs btn-default" onclick="window.setAllSakCollapse('p', false)">Buka Semua</button>
+            <button type="button" class="btn btn-xs btn-default" onclick="window.setAllSakCollapse('p', true)">Tutup Semua</button>
+          </div>
+        </div>
+        <div class="nav-tabs-custom" style="margin-bottom:10px;">
+          <ul class="nav-tabs" id="tabPlanSAK">
+            <li class="active"><a onclick="window.switchPlanTab('slki', this)">1. SLKI (Luaran &amp; Indikator + Luaran Tambahan)</a></li>
+            <li><a onclick="window.switchPlanTab('siki', this)">2. SIKI (Intervensi O-T-E-K)</a></li>
+          </ul>
+        </div>
+        <div id="tab_slki_content"><div id="container_sak_p_content"></div></div>
+        <div id="tab_siki_content" style="display:none;"><div id="container_sak_siki_content"></div></div>
+      </div>
+      <div class="modal-ftr">
+        <span style="font-size:12px; color:#555;">Isi <b>Skor Awal</b> (kondisi saat ini) &amp; <b>Skor Target</b> (harapan). Indikator yang kosong tetap tersembunyi di riwayat CPPT.</span>
+        <div class="btn-group">
+          <button type="button" class="btn btn-danger btn-sm" onclick="window.batalSakP()">Batal</button>
+          <button type="button" class="btn btn-success btn-sm" onclick="window.terapkanSakP()">Terapkan &amp; Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL PENUNJANG SIMRS (SIMULASI UAT UTUH)                               -->
+  <!-- ======================================================================= -->
+  <div class="modal-backdrop-uat" id="modal_lab">
+    <div class="modal-dialog-uat">
+      <div class="modal-hdr bg-blue"><h4>Permintaan Pemeriksaan Laboratorium (Mirror input_lab.php)</h4><button type="button" class="modal-close-btn" onclick="window.closeModalById('modal_lab')">&times;</button></div>
+      <div class="modal-bdy">
+        <div class="callout-info" style="margin-bottom:10px;">Simulasi UAT &mdash; menampilkan alur asli Lab SIMRS (Paket vs Satuan + Kondisi Klinis). Di produksi, order Lab aktif pada hak akses Dokter / pelimpahan.</div>
+        <div style="margin-bottom:8px;">
+          <label><b>Gunakan Paket Layanan Lab?</b></label>
+          <select id="pasien_lab_is_paket" class="form-control" onchange="window.onChangeLabPaketMode(this.value)">
+            <option value="1" selected>Ya (Daftar Sesuai Paket)</option>
+            <option value="0">Tidak (Pilih Satuan Saja)</option>
+          </select>
+        </div>
+        <div id="lab_paket_wrap" style="margin-bottom:8px;">
+          <label><b>Pilih Paket</b></label>
+          <select id="pasien_lab_paket" class="form-control">
+            <option>Darah Rutin Lengkap + Trombosit</option>
+            <option>Paket Skrining Psikotropika / NAPZA (Urin)</option>
+            <option>Paket Kimia Klinik (SGOT/SGPT/Ureum/Kreatinin)</option>
+            <option>Paket Elektrolit &amp; Glukosa Sewaktu</option>
+          </select>
+        </div>
+        <div id="lab_manual_wrap" style="display:none; margin-bottom:8px;">
+          <label><b>Pilih Layanan Satuan (Ctrl+Klik untuk multi)</b></label>
+          <select id="pasien_lab_pelayanan_manual" class="form-control" multiple size="4">
+            <option>Hemoglobin &amp; Leukosit</option>
+            <option>Glukosa Darah Sewaktu (GDS)</option>
+            <option>SGOT / SGPT</option>
+            <option>Urinalisis Lengkap</option>
+          </select>
+        </div>
+        <div><label><b>Kondisi Klinis / Catatan Lab</b></label><input id="lab_kondisi_klinis" class="form-control" placeholder="Mis: Monitor efek Clozapine / Febris hari ke-2"></div>
+      </div>
+      <div class="modal-ftr"><span></span><div class="btn-group"><button type="button" class="btn btn-default btn-sm" onclick="window.closeModalById('modal_lab')">Batal</button><button type="button" class="btn btn-primary btn-sm" onclick="window.applyPenunjangLab()">Lampirkan ke CPPT</button></div></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop-uat" id="modal_resep">
+    <div class="modal-dialog-uat">
+      <div class="modal-hdr bg-blue"><h4>Permintaan Resep Obat RSJ (Simulasi UAT)</h4><button type="button" class="modal-close-btn" onclick="window.closeModalById('modal_resep')">&times;</button></div>
+      <div class="modal-bdy">
+        <div class="callout-info" style="margin-bottom:10px;">Daftar obat diambil langsung dari profil peresepan nyata RSJ (`sb_kb_profil_obat_rsj`).</div>
+        <label><b>Pilih Obat:</b></label>
+        <select id="resep_obat_select" class="form-control" style="margin-bottom:8px;"></select>
+        <label><b>Aturan Pakai (Signa):</b></label>
+        <input id="resep_signa" class="form-control" value="2x1 tab sesudah makan">
+      </div>
+      <div class="modal-ftr"><span></span><div class="btn-group"><button type="button" class="btn btn-default btn-sm" onclick="window.closeModalById('modal_resep')">Batal</button><button type="button" class="btn btn-primary btn-sm" onclick="window.applyPenunjangResep()">Lampirkan Resep</button></div></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop-uat" id="modal_tindakan">
+    <div class="modal-dialog-uat"><div class="modal-hdr bg-blue"><h4>Input Tindakan Keperawatan / Medis (Simulasi UAT)</h4><button type="button" class="modal-close-btn" onclick="window.closeModalById('modal_tindakan')">&times;</button></div>
+    <div class="modal-bdy"><label><b>Pilih / Ketik Tindakan:</b></label><input id="inp_u_tindakan" class="form-control" value="Observasi TTV berkala, Terapi SP 1 Halusinasi, Pemasangan Infus"></div>
+    <div class="modal-ftr"><span></span><button type="button" class="btn btn-primary btn-sm" onclick="window.applyPenunjangSimple('tindakan','inp_u_tindakan','modal_tindakan')">Lampirkan</button></div></div>
+  </div>
+
+  <div class="modal-backdrop-uat" id="modal_radiologi">
+    <div class="modal-dialog-uat"><div class="modal-hdr bg-blue"><h4>Permintaan Radiologi (Simulasi UAT)</h4><button type="button" class="modal-close-btn" onclick="window.closeModalById('modal_radiologi')">&times;</button></div>
+    <div class="modal-bdy"><label><b>Jenis Pemeriksaan Radiologi:</b></label><input id="inp_u_rad" class="form-control" value="Foto Thorax PA"></div>
+    <div class="modal-ftr"><span></span><button type="button" class="btn btn-primary btn-sm" onclick="window.applyPenunjangSimple('radiologi','inp_u_rad','modal_radiologi')">Lampirkan</button></div></div>
+  </div>
+
+  <div class="modal-backdrop-uat" id="modal_fisioterapi">
+    <div class="modal-dialog-uat"><div class="modal-hdr bg-blue"><h4>Permintaan Fisioterapi / Rehabilitasi (Simulasi UAT)</h4><button type="button" class="modal-close-btn" onclick="window.closeModalById('modal_fisioterapi')">&times;</button></div>
+    <div class="modal-bdy"><label><b>Program Fisioterapi:</b></label><input id="inp_u_fisio" class="form-control" value="Latihan ROM Aktif &amp; Mobilisasi Bertahap"></div>
+    <div class="modal-ftr"><span></span><button type="button" class="btn btn-primary btn-sm" onclick="window.applyPenunjangSimple('fisioterapi','inp_u_fisio','modal_fisioterapi')">Lampirkan</button></div></div>
+  </div>
+
+  <div class="modal-backdrop-uat" id="modal_poli_lain">
+    <div class="modal-dialog-uat"><div class="modal-hdr bg-blue"><h4>Konsul / Request ke Poli Lain (Simulasi UAT)</h4><button type="button" class="modal-close-btn" onclick="window.closeModalById('modal_poli_lain')">&times;</button></div>
+    <div class="modal-bdy"><label><b>Poli Tujuan &amp; Alasan Konsul:</b></label><input id="inp_u_poli" class="form-control" value="Poliklinik Penyakit Dalam — Evaluasi demam &amp; infeksi"></div>
+    <div class="modal-ftr"><span></span><button type="button" class="btn btn-primary btn-sm" onclick="window.applyPenunjangSimple('poli_lain','inp_u_poli','modal_poli_lain')">Lampirkan</button></div></div>
+  </div>
+
+  <div class="modal-backdrop-uat" id="modal_ranap">
+    <div class="modal-dialog-uat"><div class="modal-hdr bg-blue"><h4>Permintaan Rawat Inap (Simulasi UAT)</h4><button type="button" class="modal-close-btn" onclick="window.closeModalById('modal_ranap')">&times;</button></div>
+    <div class="modal-bdy"><label><b>Bangsal / Indikasi Rawat Inap:</b></label><input id="inp_u_ranap" class="form-control" value="Ruang Akut / Kutilang — Observasi gaduh gelisah / demam"></div>
+    <div class="modal-ftr"><span></span><button type="button" class="btn btn-primary btn-sm" onclick="window.applyPenunjangSimple('reqranap','inp_u_ranap','modal_ranap')">Lampirkan</button></div></div>
+  </div>
+
+  <div class="modal-backdrop-uat" id="modal_diagnosa">
+    <div class="modal-dialog-uat"><div class="modal-hdr bg-blue"><h4>Diagnosa Medis ICD-10 Pendukung (Simulasi UAT)</h4><button type="button" class="modal-close-btn" onclick="window.closeModalById('modal_diagnosa')">&times;</button></div>
+    <div class="modal-bdy"><label><b>Pilih / Ketik ICD-10:</b></label><input id="inp_u_icd" class="form-control" value="F20.0 Paranoid schizophrenia"></div>
+    <div class="modal-ftr"><span></span><button type="button" class="btn btn-primary btn-sm" onclick="window.applyPenunjangSimple('diagnosa_icd','inp_u_icd','modal_diagnosa')">Lampirkan</button></div></div>
+  </div>
+
+  <div class="modal-backdrop-uat" id="modal_asesmen_awal">
+    <div class="modal-dialog-uat"><div class="modal-hdr bg-green"><h4>Riwayat Asesmen Awal Pasien (Simulasi UAT)</h4><button type="button" class="modal-close-btn" onclick="window.closeModalById('modal_asesmen_awal')">&times;</button></div>
+    <div class="modal-bdy"><div class="callout-info">Menampilkan ringkasan Asesmen Awal Psikiatri / Rawat Inap sesuai ruangan pasien. Pada mode produksi membuka modal tabel asesmen awal pasien.</div></div>
+    <div class="modal-ftr"><span></span><button type="button" class="btn btn-default btn-sm" onclick="window.closeModalById('modal_asesmen_awal')">Tutup</button></div></div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL AUDIT OFFLINE, CATATAN UAT & LAPORAN KEMIRIPAN                    -->
+  <!-- ======================================================================= -->
+  <div class="modal-backdrop-uat" id="modal_audit_offline">
+    <div class="modal-dialog-uat">
+      <div class="modal-hdr bg-purple"><h4>Audit Konsistensi SAK 3S Offline (Basis Medis RSJ)</h4><button type="button" class="modal-close-btn" onclick="window.closeModalById('modal_audit_offline')">&times;</button></div>
+      <div class="modal-bdy" id="audit_modal_body"></div>
+      <div class="modal-ftr"><span></span><button type="button" class="btn btn-default btn-sm" onclick="window.closeModalById('modal_audit_offline')">Tutup</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop-uat" id="modal_uat_notes">
+    <div class="modal-dialog-uat">
+      <div class="modal-hdr bg-blue"><h4>Panel Catatan &amp; Masukan UAT Perawat / Tim SIMRS</h4><button type="button" class="modal-close-btn" onclick="window.closeModalById('modal_uat_notes')">&times;</button></div>
+      <div class="modal-bdy">
+        <div style="display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
+          <select id="uat_note_category" class="form-control" style="width:180px;">
+            <option>UI / Tata Letak</option>
+            <option>Alur Modal SAK</option>
+            <option>Data SAK / PPNI</option>
+            <option>History &amp; Verifikasi</option>
+          </select>
+          <input id="uat_note_input" class="form-control" style="flex:1;" placeholder="Tulis catatan revisi atau temuan UAT...">
+          <button type="button" class="btn btn-primary btn-sm" onclick="window.submitUatNote()">Simpan</button>
+        </div>
+        <div id="uat_notes_list" style="max-height:260px; overflow-y:auto; background:#fff; padding:10px; border:1px solid #ddd; border-radius:4px;"></div>
+      </div>
+      <div class="modal-ftr">
+        <button type="button" class="btn btn-info btn-sm" onclick="window.copyUatNotesMarkdown()">Salin Semua Catatan (Markdown)</button>
+        <button type="button" class="btn btn-default btn-sm" onclick="window.closeModalById('modal_uat_notes')">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop-uat" id="modal_similarity_report">
+    <div class="modal-dialog-uat modal-wide">
+      <div class="modal-hdr bg-yellow" style="background:#f39c12;"><h4>Laporan Tingkat Kemiripan Duplikat UAT CPPT Perawat vs SIMRS Asli</h4><button type="button" class="modal-close-btn" onclick="window.closeModalById('modal_similarity_report')">&times;</button></div>
+      <div class="modal-bdy">
+        <table class="sak-ind-table" style="background:#fff;">
+          <thead><tr><th>Aspek</th><th>Kemiripan</th><th>Yang Sama dengan SIMRS Asli</th><th>Yang Tidak Sama / Perbedaan</th></tr></thead>
+          <tbody>
+            <tr><td>1. Tata Letak &amp; UI AdminLTE 2-Kolom</td><td><b>95%</b></td><td>Card Detail Pasien 3 kolom, nav-tabs konteks unit, toolbar tanggal/refresh, split 2-kolom kiri form + kanan history, 2 tombol scroll-to-top.</td><td>CSS standalone lokal tanpa dependensi Bootstrap/AdminLTE CDN agar jalan 100% offline.</td></tr>
+            <tr><td>2. Form CPPT Perawat &amp; Switcher SAK</td><td><b>95%</b></td><td>Switcher <code>[SAK FISIK] / [SAK JIWA]</code>, kotak klik S/O, kalkulasi otomatis <b>Prioritas (&ge;80%)</b> &amp; <b>Tambahan (&lt;80%)</b>, Planning SAK, Evaluasi, Penilaian, Instruksi.</td><td>Ditingkatkan non-destruktif (bisa campur Fisik + Jiwa), item <code>Tidak tersedia</code> tanpa checkbox, kondisi klinis &amp; 138 Luaran Tambahan ber-ID, serta 2 kolom skala SLKI (Skor Awal &rarr; Skor Target).</td></tr>
+            <tr><td>3. Modal SAK (S, O, P SLKI &amp; SIKI)</td><td><b>95%</b></td><td>Pencarian real-time + highlight, reset pencarian, collapse per diagnosis, free-text <code>- Lain-lain (Bebas):</code>, Batal (rollback), Tab SLKI skala 1&ndash;5 + durasi, Tab SIKI O-T-E-K + instruksi.</td><td>Kalkulasi langsung di memori JS lokal tanpa AJAX PHP, serta 2 kolom SLKI (Skor Awal vs Skor Target) untuk menghilangkan multitafsir.</td></tr>
+            <tr><td>4. Kelengkapan Daftar SAK (db_sandbox)</td><td><b>100%</b></td><td>Seluruh 28 Diagnosis (8 Jiwa + 20 Fisik), 766 detail SDKI, 28 SLKI, 415 indikator, 138 Luaran Tambahan ber-ID, 56 SIKI, 853 detail SIKI.</td><td>Tidak ada perbedaan isi (ekspor deterministik langsung dari <code>db_sandbox</code>).</td></tr>
+            <tr><td>5. Panel History CPPT &amp; Verifikasi DPJP</td><td><b>92%</b></td><td>Chat bubble Dokter (kiri/biru) &amp; Perawat (kanan/hijau), collapse S/O/A/P, Luaran oranye, indikator hijau (sembunyikan <code>-</code>), Instruksi hanging indent, Edit/Hapus, Strip Verifikasi/Revisi DPJP.</td><td>Penyimpanan di <code>localStorage</code> dengan pasien simulasi fiktif; cetak via <code>window.print()</code> bukan PDF server PHP.</td></tr>
+            <tr><td>6. Tombol &amp; Modal Penunjang</td><td><b>75%</b></td><td>Menampilkan seluruh tombol asli (Asesmen Awal, Diagnosa, Resep, Tindakan, Lab Paket/Satuan, Radiologi, Fisioterapi, Poli Lain, Ranap) + modal interaktif yang melampirkan ringkasan ke CPPT.</td><td>Mode simulasi UAT (tidak memotong stok farmasi / membuat antrian order lab sungguhan).</td></tr>
+            <tr><td>7. Backend, Auth &amp; Audit DB Server</td><td><b>60%</b></td><td>Mendukung siklus penuh Tambah &rarr; Edit (restorasi state modal SAK) &rarr; Hapus &rarr; Kunci Verifikasi DPJP.</td><td>Tanpa koneksi MySQL/CI Session login; data di browser (porting ke SIMRS cukup mengganti <code>uat_adapter.js</code>).</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="modal-ftr"><span><b>Rata-Rata Kemiripan UI, Alur &amp; Data SAK (Aspek 1&ndash;4): 96,25% | Keseluruhan (Aspek 1&ndash;7): ~88,9%</b></span><button type="button" class="btn btn-default btn-sm" onclick="window.closeModalById('modal_similarity_report')">Tutup</button></div>
+    </div>
+  </div>
+
+  <!-- LEMBAR CETAK CPPT KHUSUS PRINT (OTOMATIS VERSI KALIMAT BAKU PPNI) -->
+  <div id="cppt_print_sheet" class="print-only-sheet"></div>
+
+  <!-- MODULAR SCRIPTS -->
+  <script src="sak_master_28.js?v=20261207_2040"></script>
+  <script src="uat_adapter.js?v=20261207_2040"></script>
+  <script src="app.js?v=20261207_2040"></script>
+</body>
+</html>

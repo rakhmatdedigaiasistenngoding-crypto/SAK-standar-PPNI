@@ -133,6 +133,7 @@ html, body {
 .bg-teal { background: #008080; color: #fff; }
 .bg-purple { background: #605ca8; color: #fff; }
 .bg-gray { background: #777; }
+.bg-pink { background: #ec4899; color: #fff; }
 
 /* Horizontal Form Layout (mirrors input_cppt.php) */
 .form-row { display: grid; grid-template-columns: 145px minmax(0, 1fr); gap: 10px; margin-bottom: 12px; align-items: start; }
@@ -248,13 +249,30 @@ html, body {
 }
 .hist-sak-ul { margin: 2px 0 0; padding-left: 18px; list-style: disc; font-size: 12.5px; line-height: 1.5; }
 .hist-sak-ul li { margin-bottom: 2px; }
+.sak-text-fisik { color: #d97706; font-weight: 700; }
+.sak-text-jiwa { color: #1d4ed8; font-weight: 700; }
+.plan-sec-heading { margin-top: 6px; margin-bottom: 2px; font-weight: 700; color: #1e293b; }
+.plan-ekspektasi-text { color: #111827; font-weight: 700; }
+.plan-durasi-em { font-weight: 700; font-style: italic; color: #0f172a; }
+.hist-sak-kat-list { margin-top: 3px; display: flex; flex-direction: column; gap: 3px; }
+.hist-sak-kat-row { display: flex; align-items: flex-start; gap: 6px; line-height: 1.5; }
+.hist-sak-kat-badge { flex-shrink: 0; font-size: 10px; margin-top: 2px; }
+.hist-sak-kat-badge.bg-blue { background: #266ca3; }
+.hist-sak-kat-badge.bg-gray { background: #5a6270; }
+.hist-sak-kat-badge.bg-purple { background: #564d9e; }
+.hist-sak-kat-badge.bg-yellow { background: #c97a08; }
+.hist-sak-kat-items { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 500; }
+.hist-sak-text-mayor { color: #3a92d6; }
+.hist-sak-text-minor { color: #7b8494; }
+.hist-sak-text-kondisi { color: #7e74cc; }
+.hist-sak-text-etiologi { color: #df901c; }
 .hist-a-sec-title { font-size: 11.5px; font-weight: 700; color: #334155; margin: 4px 0; }
 .hist-a-card {
   margin-bottom: 6px; padding: 5px 8px; background: rgba(255,255,255,0.78);
   border: 1px solid #d1fae5; border-left: 3px solid #00a65a; border-radius: 4px;
 }
 .hist-a-card:last-child { margin-bottom: 0; }
-.hist-a-card.is-tambahan { border-color: #fde68a; border-left-color: #f39c12; }
+.hist-a-card.is-tambahan { border-color: #fbcfe8; border-left-color: #ec4899; }
 .hist-a-def { font-size: 11.5px; font-style: italic; color: #475569; margin-top: 3px; line-height: 1.4; }
 .hist-a-extra { font-size: 11.5px; color: #1e40af; margin-top: 2px; font-weight: 600; }
 .well-instruksi {
@@ -430,7 +448,7 @@ mark.hl-match {
 .kal-etiologi { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
 .kal-kondisi { background: #f3e8ff; color: #6b21a8; border: 1px solid #e9d5ff; }
 .kal-diag { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
-.kal-diag-tam { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+.kal-diag-tam { background: #fce7f3; color: #be185d; border: 1px solid #f9a8d4; }
 .kal-ind { font-weight: 700; color: #0f172a; border-bottom: 1.5px dotted #64748b; }
 .kal-lt { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
 .kal-siki-item { background: #f5f3ff; color: #4c1d95; border: 1px solid #ddd6fe; }
@@ -475,6 +493,29 @@ mark.hl-match {
 .audit-finding.ERROR { border-left-color: #dd4b39; background: #fff5f5; }
 .audit-finding.WARN { border-left-color: #f39c12; background: #fffbeb; }
 .audit-finding.OK { border-left-color: #00a65a; background: #f0fdf4; }
+
+/* Floating Toast Notification */
+.uat-toast-container {
+  position: fixed; top: 16px; right: 16px; z-index: 2000;
+  display: flex; flex-direction: column; gap: 8px; max-width: 380px; pointer-events: none;
+}
+.uat-toast {
+  pointer-events: auto; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 11px 15px; border-radius: 6px; color: #fff; font-size: 13px; font-weight: 700;
+  background: #00a65a; border-left: 5px solid #065f46;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+  animation: uatToastIn .22s ease-out;
+}
+.uat-toast.is-info { background: #3c8dbc; border-left-color: #1d4ed8; }
+.uat-toast-close {
+  background: transparent; border: none; color: #fff; font-size: 17px; font-weight: 800;
+  cursor: pointer; line-height: 1; padding: 0 2px; opacity: 0.85;
+}
+.uat-toast-close:hover { opacity: 1; }
+@keyframes uatToastIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 
 @media print {
   html, body { background: #fff !important; color: #000 !important; }

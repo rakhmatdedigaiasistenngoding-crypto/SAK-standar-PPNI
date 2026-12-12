@@ -7,6 +7,9 @@
  * campuran non-destruktif (FISIK + JIWA dalam 1 CPPT), query calculate_sak_inference dan
  * get_planning_options pada SIMRS perlu mengevaluasi selected_ids lintas kedua kategori
  * (tanpa mengunci WHERE kategori_sak = ? secara eksklusif).
+ * Catatan Default SAK & Konfirmasi 1x Lintas Jenis: Role/Unit/Ruangan menentukan SAK default
+ * otomatis (unit jiwa -> SAK JIWA; unit non-jiwa -> SAK FISIK), tetap menampilkan opsi
+ * pindah kategori secara non-destruktif disertai notifikasi konfirmasi 1x per sesi form.
  * Catatan Skala SLKI 2 Kolom (sb_sak_soap_pr_slki_detail): tambahkan kolom aditif
  * `nilai_awal TINYINT(1) NULL` berdampingan dengan `nilai` (sebagai `nilai_target`).
  */
@@ -36,8 +39,10 @@
       jenis_jaminan: 'BPJS PBI',
       no_kartu_jaminan: '0009990001112',
       nama_ruangan: 'Ruang Rawat Inap Kutilang (Kelas 2)',
+      unit_jenis: 'JIWA',
+      role_unit: 'Perawat Rawat Inap Jiwa',
       nama_dokter: 'dr. Hendra Wijaya, Sp.KJ',
-      default_kategori_sak: 'FISIK',
+      default_kategori_sak: 'JIWA',
       nama_perawat: 'Ns. Rina Kartika, S.Kep',
       roundtime_group: 'RT-UAT-001'
     },
@@ -60,10 +65,38 @@
       jenis_jaminan: 'BPJS Non-PBI',
       no_kartu_jaminan: '0009990002223',
       nama_ruangan: 'Poliklinik Jiwa Dewasa',
+      unit_jenis: 'JIWA',
+      role_unit: 'Perawat Poliklinik Jiwa',
       nama_dokter: 'dr. Ahmad Fauzi, Sp.KJ',
       default_kategori_sak: 'JIWA',
       nama_perawat: 'Ns. Dewi Lestari, S.Kep',
       roundtime_group: 'RT-UAT-002'
+    },
+    {
+      no_rm: '00-99-03',
+      no_reg: 'REG-UAT-2026-003',
+      nama_pasien: 'Tn. Agus Pratama (Simulasi UAT)',
+      tempat_lahir: 'Pringsewu',
+      tgl_lahir: '1979-03-11',
+      umur: '47 Tahun 9 Bulan',
+      agama: 'Islam',
+      jk: 'L',
+      gol_darah: 'B',
+      status_merital: 'Kawin',
+      pekerjaan: 'Pegawai Swasta',
+      alamat: 'Jl. Simulasi Non-Jiwa No. 8, Bandar Lampung',
+      nama_ibu_kandung: 'Ny. Murniati (Fiktif)',
+      jenis_pasien: 'Rawat Jalan (UAT)',
+      cara_bayar: 'BPJS Kesehatan',
+      jenis_jaminan: 'BPJS Non-PBI',
+      no_kartu_jaminan: '0009990003334',
+      nama_ruangan: 'Poliklinik Penyakit Dalam (Non-Jiwa)',
+      unit_jenis: 'NON_JIWA',
+      role_unit: 'Perawat Poliklinik Non-Jiwa',
+      nama_dokter: 'dr. Hendra Pratama, Sp.PD',
+      default_kategori_sak: 'FISIK',
+      nama_perawat: 'Ns. Ratna Sari, S.Kep',
+      roundtime_group: 'RT-UAT-003'
     }
   ];
 
@@ -206,6 +239,44 @@
           status_revisi_selesai: 0,
           sak_payload: null
         }
+      ],
+      'REG-UAT-2026-003': [
+        {
+          id_soap_dr: 9021,
+          no_rm: '00-99-03',
+          no_reg: 'REG-UAT-2026-003',
+          id_pegawai: 103,
+          ref: 'dr',
+          nama_dokter: 'dr. Hendra Pratama, Sp.PD',
+          nama_profesi: 'DOKTER DPJP',
+          tgl_perawatan: '2026-12-10 09:20:00',
+          has_revisi: 0,
+          tgl_revisi_disimpan: null,
+          status_rawat: 'AKTIF',
+          s: 'Pasien kontrol poli penyakit dalam mengeluh nyeri ulu hati ringan dan pusing hilang timbul sejak 3 hari lalu.',
+          o: 'KU: Baik, Kesadaran: CM. TD: 145/90 mmHg, N: 84 x/mnt, S: 36.7 C, RR: 18 x/mnt. Nyeri tekan epigastrium minimal.',
+          a: 'Hipertensi Derajat I (I10) + Dispepsia Fungsional (K30)',
+          diagnosa: 'I10 Essential (primary) hypertension | K30 Functional dyspepsia',
+          p: 'Lanjutkan Amlodipine 5 mg 1x1 pagi, Omeprazole 20 mg 1x1 sebelum makan, edukasi diet rendah garam & hindari makan pedas.',
+          resep_obat: 'AMLODIPINE 5 MG (1x1), OMEPRAZOLE 20 MG (1x1 ac)',
+          tindakan: 'Konsultasi Dokter Spesialis Penyakit Dalam',
+          lab: '',
+          radiologi: '',
+          fisioterapi: '',
+          poli_lain: '',
+          reqranap: '',
+          evaluasi: 'Tekanan darah terkontrol sebagian, keluhan nyeri epigastrium berkurang.',
+          penilaian: 'Stabil rawat jalan.',
+          intruksi: 'Kontrol ulang 30 hari lagi dan catat pengukuran tekanan darah harian di rumah.',
+          verified_by: 0,
+          nama_dpjp_verif: null,
+          verified_at: null,
+          jenis_aksi_feedback: null,
+          feedback_dpjp: null,
+          nama_dpjp_feedback: null,
+          status_revisi_selesai: 0,
+          sak_payload: null
+        }
       ]
     };
   }
@@ -219,19 +290,23 @@
         return seed;
       }
       var parsed = JSON.parse(raw);
-      // Migrasi non-destruktif: lengkapi sak_payload record contoh 9002 bila belum ada
+      // Migrasi non-destruktif: lengkapi sak_payload record 9002 & tambahkan pasien simulasi REG-UAT-2026-003 bila belum ada
       var seedFallback = createSeedData();
       var seed9002 = seedFallback['REG-UAT-2026-001'][1];
+      var changed = false;
       if (parsed['REG-UAT-2026-001'] && Array.isArray(parsed['REG-UAT-2026-001'])) {
-        var changed = false;
         parsed['REG-UAT-2026-001'].forEach(function (row) {
           if (Number(row.id_soap_dr) === 9002 && !row.sak_payload && seed9002 && seed9002.sak_payload) {
             row.sak_payload = JSON.parse(JSON.stringify(seed9002.sak_payload));
             changed = true;
           }
         });
-        if (changed) saveStore(parsed);
       }
+      if (!parsed['REG-UAT-2026-003'] && seedFallback['REG-UAT-2026-003']) {
+        parsed['REG-UAT-2026-003'] = JSON.parse(JSON.stringify(seedFallback['REG-UAT-2026-003']));
+        changed = true;
+      }
+      if (changed) saveStore(parsed);
       return parsed;
     } catch (e) {
       return createSeedData();

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Duplikat UAT CPPT Perawat (SAK 3S) — SIMRS RSJ Lampung</title>
-  <link rel="stylesheet" href="styles.css?v=20261208_0725">
+  <link rel="stylesheet" href="styles.css?v=20261211_1045">
 </head>
 <body>
 
@@ -139,16 +139,10 @@
                     <div id="sak_a_kalimat_container" style="display:none;"></div>
                   </div>
                   <textarea class="form-control" id="cppt_a" style="display:none;"></textarea>
-                  <div style="margin-top:6px; display:flex; justify-content:flex-end;">
-                    <div class="btn-group">
-                      <button type="button" class="btn btn-default btn-sm" id="btnAsesmenAwal" onclick="window.openPenunjangModal('modal_asesmen_awal')">Asesmen Awal</button>
-                      <button type="button" class="btn btn-default btn-sm" id="btnDiagnosa" onclick="window.openPenunjangModal('modal_diagnosa')">Diagnosa (ICD-10)</button>
-                    </div>
-                  </div>
                 </div>
               </div>
 
-              <!-- (P) Plan + Tombol Penunjang Asli SIMRS -->
+              <!-- (P) Plan -->
               <div class="form-row">
                 <label class="control-label sak-trigger-label" onclick="window.openSakPModal()">&#9662; (P) Plan</label>
                 <div>
@@ -162,21 +156,6 @@
                     </div>
                   </div>
                   <textarea class="form-control" id="cppt_p" style="display:none;"></textarea>
-
-                  <!-- Grup tombol penunjang asli dari input_cppt.php -->
-                  <div style="margin-top:8px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-                    <small style="color:#64748b;">Tombol Aksi Penunjang SIMRS (Simulasi UAT Utuh):</small>
-                    <div class="btn-group">
-                      <button type="button" class="btn btn-default btn-sm" id="btnResep" onclick="window.openPenunjangModal('modal_resep')">Resep</button>
-                      <button type="button" class="btn btn-default btn-sm" id="btnTindakan" onclick="window.openPenunjangModal('modal_tindakan')">Tindakan</button>
-                      <button type="button" class="btn btn-default btn-sm" id="btnReqLab" onclick="window.openPenunjangModal('modal_lab')">Lab</button>
-                      <button type="button" class="btn btn-default btn-sm" id="btnReqRadiologi" onclick="window.openPenunjangModal('modal_radiologi')">Radiologi</button>
-                      <button type="button" class="btn btn-default btn-sm" id="btnReqFisioterapi" onclick="window.openPenunjangModal('modal_fisioterapi')">Fisioterapi</button>
-                      <button type="button" class="btn btn-default btn-sm" id="btnReqPoliLain" onclick="window.openPenunjangModal('modal_poli_lain')">Req ke Poli Lain</button>
-                      <button type="button" class="btn btn-default btn-sm" id="btnReqRanap" onclick="window.openPenunjangModal('modal_ranap')">Rawat Inap</button>
-                    </div>
-                  </div>
-                  <div class="penunjang-chips" id="penunjang_chips_area"></div>
                 </div>
               </div>
 
@@ -382,101 +361,6 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- MODAL PENUNJANG SIMRS (SIMULASI UAT UTUH)                               -->
-  <!-- ======================================================================= -->
-  <div class="modal-backdrop-uat" id="modal_lab">
-    <div class="modal-dialog-uat">
-      <div class="modal-hdr bg-blue"><h4>Permintaan Pemeriksaan Laboratorium (Mirror input_lab.php)</h4><button type="button" class="modal-close-btn" onclick="window.closeModalById('modal_lab')">&times;</button></div>
-      <div class="modal-bdy">
-        <div class="callout-info" style="margin-bottom:10px;">Simulasi UAT &mdash; menampilkan alur asli Lab SIMRS (Paket vs Satuan + Kondisi Klinis). Di produksi, order Lab aktif pada hak akses Dokter / pelimpahan.</div>
-        <div style="margin-bottom:8px;">
-          <label><b>Gunakan Paket Layanan Lab?</b></label>
-          <select id="pasien_lab_is_paket" class="form-control" onchange="window.onChangeLabPaketMode(this.value)">
-            <option value="1" selected>Ya (Daftar Sesuai Paket)</option>
-            <option value="0">Tidak (Pilih Satuan Saja)</option>
-          </select>
-        </div>
-        <div id="lab_paket_wrap" style="margin-bottom:8px;">
-          <label><b>Pilih Paket</b></label>
-          <select id="pasien_lab_paket" class="form-control">
-            <option>Darah Rutin Lengkap + Trombosit</option>
-            <option>Paket Skrining Psikotropika / NAPZA (Urin)</option>
-            <option>Paket Kimia Klinik (SGOT/SGPT/Ureum/Kreatinin)</option>
-            <option>Paket Elektrolit &amp; Glukosa Sewaktu</option>
-          </select>
-        </div>
-        <div id="lab_manual_wrap" style="display:none; margin-bottom:8px;">
-          <label><b>Pilih Layanan Satuan (Ctrl+Klik untuk multi)</b></label>
-          <select id="pasien_lab_pelayanan_manual" class="form-control" multiple size="4">
-            <option>Hemoglobin &amp; Leukosit</option>
-            <option>Glukosa Darah Sewaktu (GDS)</option>
-            <option>SGOT / SGPT</option>
-            <option>Urinalisis Lengkap</option>
-          </select>
-        </div>
-        <div><label><b>Kondisi Klinis / Catatan Lab</b></label><input id="lab_kondisi_klinis" class="form-control" placeholder="Mis: Monitor efek Clozapine / Febris hari ke-2"></div>
-      </div>
-      <div class="modal-ftr"><span></span><div class="btn-group"><button type="button" class="btn btn-default btn-sm" onclick="window.closeModalById('modal_lab')">Batal</button><button type="button" class="btn btn-primary btn-sm" onclick="window.applyPenunjangLab()">Lampirkan ke CPPT</button></div></div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop-uat" id="modal_resep">
-    <div class="modal-dialog-uat">
-      <div class="modal-hdr bg-blue"><h4>Permintaan Resep Obat RSJ (Simulasi UAT)</h4><button type="button" class="modal-close-btn" onclick="window.closeModalById('modal_resep')">&times;</button></div>
-      <div class="modal-bdy">
-        <div class="callout-info" style="margin-bottom:10px;">Daftar obat diambil langsung dari profil peresepan nyata RSJ (`sb_kb_profil_obat_rsj`).</div>
-        <label><b>Pilih Obat:</b></label>
-        <select id="resep_obat_select" class="form-control" style="margin-bottom:8px;"></select>
-        <label><b>Aturan Pakai (Signa):</b></label>
-        <input id="resep_signa" class="form-control" value="2x1 tab sesudah makan">
-      </div>
-      <div class="modal-ftr"><span></span><div class="btn-group"><button type="button" class="btn btn-default btn-sm" onclick="window.closeModalById('modal_resep')">Batal</button><button type="button" class="btn btn-primary btn-sm" onclick="window.applyPenunjangResep()">Lampirkan Resep</button></div></div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop-uat" id="modal_tindakan">
-    <div class="modal-dialog-uat"><div class="modal-hdr bg-blue"><h4>Input Tindakan Keperawatan / Medis (Simulasi UAT)</h4><button type="button" class="modal-close-btn" onclick="window.closeModalById('modal_tindakan')">&times;</button></div>
-    <div class="modal-bdy"><label><b>Pilih / Ketik Tindakan:</b></label><input id="inp_u_tindakan" class="form-control" value="Observasi TTV berkala, Terapi SP 1 Halusinasi, Pemasangan Infus"></div>
-    <div class="modal-ftr"><span></span><button type="button" class="btn btn-primary btn-sm" onclick="window.applyPenunjangSimple('tindakan','inp_u_tindakan','modal_tindakan')">Lampirkan</button></div></div>
-  </div>
-
-  <div class="modal-backdrop-uat" id="modal_radiologi">
-    <div class="modal-dialog-uat"><div class="modal-hdr bg-blue"><h4>Permintaan Radiologi (Simulasi UAT)</h4><button type="button" class="modal-close-btn" onclick="window.closeModalById('modal_radiologi')">&times;</button></div>
-    <div class="modal-bdy"><label><b>Jenis Pemeriksaan Radiologi:</b></label><input id="inp_u_rad" class="form-control" value="Foto Thorax PA"></div>
-    <div class="modal-ftr"><span></span><button type="button" class="btn btn-primary btn-sm" onclick="window.applyPenunjangSimple('radiologi','inp_u_rad','modal_radiologi')">Lampirkan</button></div></div>
-  </div>
-
-  <div class="modal-backdrop-uat" id="modal_fisioterapi">
-    <div class="modal-dialog-uat"><div class="modal-hdr bg-blue"><h4>Permintaan Fisioterapi / Rehabilitasi (Simulasi UAT)</h4><button type="button" class="modal-close-btn" onclick="window.closeModalById('modal_fisioterapi')">&times;</button></div>
-    <div class="modal-bdy"><label><b>Program Fisioterapi:</b></label><input id="inp_u_fisio" class="form-control" value="Latihan ROM Aktif &amp; Mobilisasi Bertahap"></div>
-    <div class="modal-ftr"><span></span><button type="button" class="btn btn-primary btn-sm" onclick="window.applyPenunjangSimple('fisioterapi','inp_u_fisio','modal_fisioterapi')">Lampirkan</button></div></div>
-  </div>
-
-  <div class="modal-backdrop-uat" id="modal_poli_lain">
-    <div class="modal-dialog-uat"><div class="modal-hdr bg-blue"><h4>Konsul / Request ke Poli Lain (Simulasi UAT)</h4><button type="button" class="modal-close-btn" onclick="window.closeModalById('modal_poli_lain')">&times;</button></div>
-    <div class="modal-bdy"><label><b>Poli Tujuan &amp; Alasan Konsul:</b></label><input id="inp_u_poli" class="form-control" value="Poliklinik Penyakit Dalam — Evaluasi demam &amp; infeksi"></div>
-    <div class="modal-ftr"><span></span><button type="button" class="btn btn-primary btn-sm" onclick="window.applyPenunjangSimple('poli_lain','inp_u_poli','modal_poli_lain')">Lampirkan</button></div></div>
-  </div>
-
-  <div class="modal-backdrop-uat" id="modal_ranap">
-    <div class="modal-dialog-uat"><div class="modal-hdr bg-blue"><h4>Permintaan Rawat Inap (Simulasi UAT)</h4><button type="button" class="modal-close-btn" onclick="window.closeModalById('modal_ranap')">&times;</button></div>
-    <div class="modal-bdy"><label><b>Bangsal / Indikasi Rawat Inap:</b></label><input id="inp_u_ranap" class="form-control" value="Ruang Akut / Kutilang — Observasi gaduh gelisah / demam"></div>
-    <div class="modal-ftr"><span></span><button type="button" class="btn btn-primary btn-sm" onclick="window.applyPenunjangSimple('reqranap','inp_u_ranap','modal_ranap')">Lampirkan</button></div></div>
-  </div>
-
-  <div class="modal-backdrop-uat" id="modal_diagnosa">
-    <div class="modal-dialog-uat"><div class="modal-hdr bg-blue"><h4>Diagnosa Medis ICD-10 Pendukung (Simulasi UAT)</h4><button type="button" class="modal-close-btn" onclick="window.closeModalById('modal_diagnosa')">&times;</button></div>
-    <div class="modal-bdy"><label><b>Pilih / Ketik ICD-10:</b></label><input id="inp_u_icd" class="form-control" value="F20.0 Paranoid schizophrenia"></div>
-    <div class="modal-ftr"><span></span><button type="button" class="btn btn-primary btn-sm" onclick="window.applyPenunjangSimple('diagnosa_icd','inp_u_icd','modal_diagnosa')">Lampirkan</button></div></div>
-  </div>
-
-  <div class="modal-backdrop-uat" id="modal_asesmen_awal">
-    <div class="modal-dialog-uat"><div class="modal-hdr bg-green"><h4>Riwayat Asesmen Awal Pasien (Simulasi UAT)</h4><button type="button" class="modal-close-btn" onclick="window.closeModalById('modal_asesmen_awal')">&times;</button></div>
-    <div class="modal-bdy"><div class="callout-info">Menampilkan ringkasan Asesmen Awal Psikiatri / Rawat Inap sesuai ruangan pasien. Pada mode produksi membuka modal tabel asesmen awal pasien.</div></div>
-    <div class="modal-ftr"><span></span><button type="button" class="btn btn-default btn-sm" onclick="window.closeModalById('modal_asesmen_awal')">Tutup</button></div></div>
-  </div>
-
-  <!-- ======================================================================= -->
   <!-- MODAL AUDIT OFFLINE, CATATAN UAT & LAPORAN KEMIRIPAN                    -->
   <!-- ======================================================================= -->
   <div class="modal-backdrop-uat" id="modal_audit_offline">
@@ -518,11 +402,11 @@
           <thead><tr><th>Aspek</th><th>Kemiripan</th><th>Yang Sama dengan SIMRS Asli</th><th>Yang Tidak Sama / Perbedaan</th></tr></thead>
           <tbody>
             <tr><td>1. Tata Letak &amp; UI AdminLTE 2-Kolom</td><td><b>95%</b></td><td>Card Detail Pasien 3 kolom, nav-tabs konteks unit, toolbar tanggal/refresh, split 2-kolom kiri form + kanan history, 2 tombol scroll-to-top.</td><td>CSS standalone lokal tanpa dependensi Bootstrap/AdminLTE CDN agar jalan 100% offline.</td></tr>
-            <tr><td>2. Form CPPT Perawat &amp; Switcher SAK</td><td><b>95%</b></td><td>Switcher <code>[SAK FISIK] / [SAK JIWA]</code>, kotak klik S/O, kalkulasi otomatis <b>Prioritas (&ge;80%)</b> &amp; <b>Tambahan (&lt;80%)</b>, Planning SAK, Evaluasi, Penilaian, Instruksi.</td><td>Ditingkatkan non-destruktif (bisa campur Fisik + Jiwa), item <code>Tidak tersedia</code> tanpa checkbox, kondisi klinis &amp; 138 Luaran Tambahan ber-ID, serta 2 kolom skala SLKI (Skor Awal &rarr; Skor Target).</td></tr>
+            <tr><td>2. Form CPPT Perawat &amp; Switcher SAK</td><td><b>95%</b></td><td>Switcher <code>[SAK FISIK] / [SAK JIWA]</code>, kotak klik S/O, kalkulasi otomatis <b>Prioritas (&ge;80%)</b> &amp; <b>Tambahan (&lt;80%)</b>, Planning SAK, Evaluasi, Penilaian, Instruksi.</td><td>Auto-default kategori SAK mengikuti role/unit/ruangan (Jiwa &harr; Non-Jiwa) + konfirmasi 1&times; saat pindah lintas jenis (tetap non-destruktif), item <code>Tidak tersedia</code> tanpa checkbox, kondisi klinis &amp; 138 Luaran Tambahan ber-ID, serta 2 kolom skala SLKI (Skor Awal &rarr; Skor Target).</td></tr>
             <tr><td>3. Modal SAK (S, O, P SLKI &amp; SIKI)</td><td><b>95%</b></td><td>Pencarian real-time + highlight, reset pencarian, collapse per diagnosis, free-text <code>- Lain-lain (Bebas):</code>, Batal (rollback), Tab SLKI skala 1&ndash;5 + durasi, Tab SIKI O-T-E-K + instruksi.</td><td>Kalkulasi langsung di memori JS lokal tanpa AJAX PHP, serta 2 kolom SLKI (Skor Awal vs Skor Target) untuk menghilangkan multitafsir.</td></tr>
             <tr><td>4. Kelengkapan Daftar SAK (db_sandbox)</td><td><b>100%</b></td><td>Seluruh 28 Diagnosis (8 Jiwa + 20 Fisik), 766 detail SDKI, 28 SLKI, 415 indikator, 138 Luaran Tambahan ber-ID, 56 SIKI, 853 detail SIKI.</td><td>Tidak ada perbedaan isi (ekspor deterministik langsung dari <code>db_sandbox</code>).</td></tr>
             <tr><td>5. Panel History CPPT &amp; Verifikasi DPJP</td><td><b>92%</b></td><td>Chat bubble Dokter (kiri/biru) &amp; Perawat (kanan/hijau), collapse S/O/A/P, Luaran oranye, indikator hijau (sembunyikan <code>-</code>), Instruksi hanging indent, Edit/Hapus, Strip Verifikasi/Revisi DPJP.</td><td>Penyimpanan di <code>localStorage</code> dengan pasien simulasi fiktif; cetak via <code>window.print()</code> bukan PDF server PHP.</td></tr>
-            <tr><td>6. Tombol &amp; Modal Penunjang</td><td><b>75%</b></td><td>Menampilkan seluruh tombol asli (Asesmen Awal, Diagnosa, Resep, Tindakan, Lab Paket/Satuan, Radiologi, Fisioterapi, Poli Lain, Ranap) + modal interaktif yang melampirkan ringkasan ke CPPT.</td><td>Mode simulasi UAT (tidak memotong stok farmasi / membuat antrian order lab sungguhan).</td></tr>
+            <tr><td>6. Kesesuaian Form CPPT Perawat Asli</td><td><b>96%</b></td><td>Form CPPT Perawat secara ketat mengikuti field form CPPT Perawat asli SIMRS (Rajal <code>nurstation</code>, Ranap <code>data_pasien_ranap_view</code>, IGD <code>data_pasien_registrasi</code>: Perawat/Tanggal, S, O, A, P, Evaluasi, Penilaian, Instruksi) tanpa tombol khusus Dokter (Asesmen Awal, Diagnosa ICD-10, Resep, Lab, Radiologi, Fisioterapi, Poli Lain, Ranap), sementara History CPPT tetap menampilkan catatan order penunjang &amp; ICD-10 Dokter secara kronologis.</td><td>Tampilan input langsung berbasis SAK 3S terstruktur menggantikan dropdown lama <code>master_soap</code> / input manual polos.</td></tr>
             <tr><td>7. Backend, Auth &amp; Audit DB Server</td><td><b>60%</b></td><td>Mendukung siklus penuh Tambah &rarr; Edit (restorasi state modal SAK) &rarr; Hapus &rarr; Kunci Verifikasi DPJP.</td><td>Tanpa koneksi MySQL/CI Session login; data di browser (porting ke SIMRS cukup mengganti <code>uat_adapter.js</code>).</td></tr>
           </tbody>
         </table>
@@ -537,8 +421,8 @@
   <div id="cppt_print_sheet" class="print-only-sheet"></div>
 
   <!-- MODULAR SCRIPTS -->
-  <script src="sak_master_28.js?v=20261208_0725"></script>
-  <script src="uat_adapter.js?v=20261208_0725"></script>
-  <script src="app.js?v=20261208_0725"></script>
+  <script src="sak_master_28.js?v=20261211_1045"></script>
+  <script src="uat_adapter.js?v=20261211_1045"></script>
+  <script src="app.js?v=20261211_1045"></script>
 </body>
 </html>

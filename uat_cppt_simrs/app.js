@@ -6,9 +6,26 @@
   'use strict';
 
   var currentReg = 'REG-UAT-2026-001';
-  var current_kategori_sak = 'FISIK';
+  var current_kategori_sak = 'JIWA';
+  var unit_default_kategori_sak = 'JIWA';
+  var has_confirmed_cross_sak = false;
   var save_method_cppt = 'add';
   var editing_cppt_id = null;
+
+  function resolveDefaultSakByRuangan(pt) {
+    if (!pt) return 'JIWA';
+    if (pt.unit_jenis === 'NON_JIWA' || pt.unit_jenis === 'FISIK') return 'FISIK';
+    if (pt.unit_jenis === 'JIWA') return 'JIWA';
+    if (pt.default_kategori_sak === 'FISIK' || pt.default_kategori_sak === 'JIWA') {
+      return pt.default_kategori_sak;
+    }
+    var txt = (String(pt.nama_ruangan || '') + ' ' + String(pt.role_unit || '')).toLowerCase();
+    if (/non[\s-]*jiwa|penyakit dalam|anak|saraf|syaraf|gigi|umum|fisioterapi|bedah|kebidanan|fisik/.test(txt)) {
+      return 'FISIK';
+    }
+    return 'JIWA';
+  }
+  global.resolveDefaultSakByRuangan = resolveDefaultSakByRuangan;
 
   // Mode tampilan (Default: Mode Poin; Versi Kalimat opsional di layar, otomatis saat cetak)
   var form_mode_kalimat = false;
@@ -129,11 +146,14 @@
     var sel = $('uat_patient_select');
     if (sel) {
       sel.innerHTML = pts.map(function (pt) {
+        var defKat = resolveDefaultSakByRuangan(pt);
         return '<option value="' + esc(pt.no_reg) + '"' + (pt.no_reg === currentReg ? ' selected' : '') + '>' +
-               esc(pt.nama_pasien) + ' — ' + esc(pt.default_kategori_sak) + '</option>';
+               esc(pt.nama_pasien) + ' — ' + esc(pt.nama_ruangan) + ' [Default: SAK ' + esc(defKat) + ']</option>';
       }).join('');
     }
     var pt = global.UatCpptAdapter.getPatientByReg(currentReg);
+    var ptDefSak = resolveDefaultSakByRuangan(pt);
+    var ptDefBadge = '<span class="badge ' + (ptDefSak === 'JIWA' ? 'bg-blue' : 'bg-yellow') + '" style="margin-left:6px; font-size:10.5px;">Default: SAK ' + esc(ptDefSak) + '</span>';
     $('hdr_patient_name').textContent = pt.nama_pasien;
     $('info_pasien_card').innerHTML =
       '<div class="patient-grid">' +
@@ -158,7 +178,8 @@
           '<div class="patient-kv"><span class="k">Jenis Pasien : </span><span class="v">' + esc(pt.jenis_pasien) + '</span></div>' +
           '<div class="patient-kv"><span class="k">Cara Bayar : </span><span class="v">' + esc(pt.cara_bayar) + '</span></div>' +
           '<div class="patient-kv"><span class="k">Jenis Jaminan : </span><span class="v">' + esc(pt.jenis_jaminan) + ' (' + esc(pt.no_kartu_jaminan) + ')</span></div>' +
-          '<div class="patient-kv"><span class="k">Ruangan : </span><span class="v">' + esc(pt.nama_ruangan) + '</span></div>' +
+          '<div class="patient-kv"><span class="k">Ruangan : </span><span class="v">' + esc(pt.nama_ruangan) + ptDefBadge + '</span></div>' +
+          '<div class="patient-kv"><span class="k">Unit/Role Perawat : </span><span class="v">' + esc(pt.role_unit || pt.nama_perawat || 'Perawat') + '</span></div>' +
           '<div class="patient-kv"><span class="k">Dokter DPJP : </span><span class="v">' + esc(pt.nama_dokter) + '</span></div>' +
         '</div>' +
       '</div>';
@@ -173,9 +194,11 @@
   global.onChangeUatPatient = function (noReg) {
     currentReg = noReg;
     var pt = global.UatCpptAdapter.getPatientByReg(noReg);
+    unit_default_kategori_sak = resolveDefaultSakByRuangan(pt);
+    has_confirmed_cross_sak = false;
     renderPatientSelectorAndInfo();
     resetFormCppt(false);
-    global.switchKategoriSak(pt.default_kategori_sak || 'FISIK');
+    global.switchKategoriSak(unit_default_kategori_sak, true);
     load_cppt();
   };
 
@@ -215,9 +238,12 @@
     var themeCls = isJiwa ? 'sak-theme-jiwa' : 'sak-theme-fisik';
     var label = isJiwa ? 'SAK JIWA' : 'SAK FISIK';
     var cnt = getActiveDiagnoses().length;
+    var unitNote = (kat === unit_default_kategori_sak)
+      ? 'Default Unit: SAK ' + unit_default_kategori_sak
+      : 'Lintas Default Unit (Default: SAK ' + unit_default_kategori_sak + ')';
     var bannerText = isJiwa
-      ? 'Mode Aktif: SAK JIWA (' + cnt + ' Diagnosis Jiwa PPNI)'
-      : 'Mode Aktif: SAK FISIK (' + cnt + ' Diagnosis Fisik/Umum PPNI)';
+      ? 'Mode Aktif: SAK JIWA (' + cnt + ' Diagnosis Jiwa PPNI) • ' + unitNote
+      : 'Mode Aktif: SAK FISIK (' + cnt + ' Diagnosis Fisik/Umum PPNI) • ' + unitNote;
 
     ['modal_sak_s', 'modal_sak_o', 'modal_sak_p'].forEach(function (id) {
       var m = $(id);
@@ -253,10 +279,20 @@
   }
 
   // =========================================================================
-  // SWITCHER SAK FISIK <-> SAK JIWA (NON-DESTRUKTIF: TIDAK MENGHAPUS CENTANGAN)
+  // SWITCHER SAK FISIK <-> SAK JIWA (NON-DESTRUKTIF + KONFIRMASI 1X LINTAS JENIS)
   // =========================================================================
-  global.switchKategoriSak = function (kat) {
-    current_kategori_sak = kat || 'FISIK';
+  global.switchKategoriSak = function (kat, silent) {
+    var target = (kat === 'JIWA') ? 'JIWA' : 'FISIK';
+    if (!silent && target !== current_kategori_sak && !has_confirmed_cross_sak) {
+      var confirmMsg = (current_kategori_sak === 'JIWA' && target === 'FISIK')
+        ? 'Unit/Ruangan pasien ini secara default menggunakan SAK JIWA.\n\nApakah Anda ingin membuka daftar SAK FISIK (Non-Jiwa)?\n(Pemberitahuan ini hanya muncul 1 kali pada sesi pengisian ini; item yang sudah dicentang tetap aman tersimpan.)'
+        : 'Unit/Ruangan pasien ini secara default menggunakan SAK FISIK (Non-Jiwa).\n\nApakah Anda ingin membuka daftar SAK JIWA?\n(Pemberitahuan ini hanya muncul 1 kali pada sesi pengisian ini; item yang sudah dicentang tetap aman tersimpan.)';
+      if (typeof global.confirm === 'function' && !global.confirm(confirmMsg)) {
+        return false;
+      }
+      has_confirmed_cross_sak = true;
+    }
+    current_kategori_sak = target;
     var btnF = $('btn_toggle_sak_fisik');
     var btnJ = $('btn_toggle_sak_jiwa');
     if (current_kategori_sak === 'FISIK') {
@@ -271,6 +307,7 @@
     var mo = $('modal_sak_o');
     if (ms && ms.classList && ms.classList.contains('open')) renderSakDetailModal('s');
     if (mo && mo.classList && mo.classList.contains('open')) renderSakDetailModal('o');
+    return true;
   };
 
   // =========================================================================
@@ -1609,13 +1646,19 @@
   global.openPenunjangModal = function (modalId) {
     if (modalId === 'modal_resep') {
       var listEl = $('resep_obat_select');
-      listEl.innerHTML = (global.RSJ_OBAT_LIST || []).map(function (o) {
-        return '<option value="' + esc(o.nama_obat) + '">' + esc(o.nama_obat) + ' — ' + esc(o.kelas_farmakologi) + '</option>';
-      }).join('');
+      if (listEl) {
+        listEl.innerHTML = (global.RSJ_OBAT_LIST || []).map(function (o) {
+          return '<option value="' + esc(o.nama_obat) + '">' + esc(o.nama_obat) + ' — ' + esc(o.kelas_farmakologi) + '</option>';
+        }).join('');
+      }
     }
-    $(modalId).classList.add('open');
+    var m = $(modalId);
+    if (m) m.classList.add('open');
   };
-  global.closeModalById = function (modalId) { $(modalId).classList.remove('open'); };
+  global.closeModalById = function (modalId) {
+    var m = $(modalId);
+    if (m) m.classList.remove('open');
+  };
 
   global.onChangeLabPaketMode = function (val) {
     $('lab_paket_wrap').style.display = (val === '1') ? 'block' : 'none';
@@ -1660,6 +1703,8 @@
   };
 
   function renderPenunjangChips() {
+    var area = $('penunjang_chips_area');
+    if (!area) return;
     var chips = [];
     penunjang_draft.diagnosa_icd.forEach(function (v, i) { chips.push(['diagnosa_icd', i, 'ICD: ' + v]); });
     penunjang_draft.resep.forEach(function (v, i) { chips.push(['resep', i, 'Resep: ' + v]); });
@@ -1669,7 +1714,7 @@
     penunjang_draft.fisioterapi.forEach(function (v, i) { chips.push(['fisioterapi', i, 'Fisioterapi: ' + v]); });
     if (penunjang_draft.poli_lain) chips.push(['poli_lain', 0, 'Poli Lain: ' + penunjang_draft.poli_lain]);
     if (penunjang_draft.reqranap) chips.push(['reqranap', 0, 'Req Ranap: ' + penunjang_draft.reqranap]);
-    $('penunjang_chips_area').innerHTML = chips.map(function (c) {
+    area.innerHTML = chips.map(function (c) {
       return '<span class="penunjang-chip">' + esc(c[2]) + ' <button type="button" onclick="window.removePenunjangItem(\'' + c[0] + '\',' + c[1] + ')">&times;</button></span>';
     }).join('');
   }
@@ -2256,12 +2301,9 @@
     $('cppt_penilaian').value = rec.penilaian || '';
 
     if (rec.sak_payload) {
-      current_kategori_sak = rec.sak_payload.kategori_sak || 'FISIK';
-      var btnF = $('btn_toggle_sak_fisik');
-      var btnJ = $('btn_toggle_sak_jiwa');
-      if (btnF) btnF.className = current_kategori_sak === 'FISIK' ? 'btn btn-sm btn-sak-toggle btn-warning active' : 'btn btn-sm btn-sak-toggle btn-default';
-      if (btnJ) btnJ.className = current_kategori_sak === 'JIWA' ? 'btn btn-sm btn-sak-toggle btn-primary active' : 'btn btn-sm btn-sak-toggle btn-default';
-      applySakThemeToModals(current_kategori_sak);
+      var recKat = rec.sak_payload.kategori_sak || unit_default_kategori_sak;
+      global.switchKategoriSak(recKat, true);
+      has_confirmed_cross_sak = (current_kategori_sak !== unit_default_kategori_sak);
       selected_sdki_ids = (rec.sak_payload.selected_sdki_ids || []).slice();
       sak_s_freeteks = rec.sak_payload.sak_s_freeteks || '';
       sak_o_freeteks = rec.sak_payload.sak_o_freeteks || '';
@@ -2336,7 +2378,13 @@
     calculateSakInference();
     clearSakP();
     renderPenunjangChips();
-    applySakThemeToModals(current_kategori_sak);
+    if (!keepSakSwitch) {
+      has_confirmed_cross_sak = false;
+      unit_default_kategori_sak = resolveDefaultSakByRuangan(global.UatCpptAdapter.getPatientByReg(currentReg));
+      global.switchKategoriSak(unit_default_kategori_sak, true);
+    } else {
+      applySakThemeToModals(current_kategori_sak);
+    }
   }
   global.resetFormCppt = resetFormCppt;
 
@@ -2455,8 +2503,11 @@
 
   // Boot
   document.addEventListener('DOMContentLoaded', function () {
+    var initPt = global.UatCpptAdapter.getPatientByReg(currentReg);
+    unit_default_kategori_sak = resolveDefaultSakByRuangan(initPt);
+    has_confirmed_cross_sak = false;
     renderPatientSelectorAndInfo();
-    global.switchKategoriSak(global.UatCpptAdapter.getPatientByReg(currentReg).default_kategori_sak || 'FISIK');
+    global.switchKategoriSak(unit_default_kategori_sak, true);
     load_cppt();
   });
 })(window);

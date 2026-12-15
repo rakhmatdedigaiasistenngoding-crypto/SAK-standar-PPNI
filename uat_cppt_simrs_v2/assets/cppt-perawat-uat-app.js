@@ -156,6 +156,37 @@
         } catch (e) { /* noop */ }
     }
 
+    function _isInternalDevRole(roleName) {
+        return /(SANDBOX|DEVELOPER|PROGRAMMER)/i.test(String(roleName || ''));
+    }
+
+    function _sanitizeAccountsForUser(list) {
+        return (Array.isArray(list) ? list : []).map(function (a) {
+            var clone = JSON.parse(JSON.stringify(a || {}));
+            var cleanRoles = (Array.isArray(clone.roles) ? clone.roles : []).filter(function (r) {
+                var rn = (typeof r === 'string') ? r : (r && r.nama_role ? r.nama_role : '');
+                return rn && !_isInternalDevRole(rn);
+            });
+            if (!cleanRoles.length) {
+                cleanRoles.push({
+                    nama_role: 'ADMINISTRATOR SIMRS',
+                    layout_type: clone.default_layout_mode || 'sidebar',
+                    dashboard_url: 'content/',
+                    menus: []
+                });
+            }
+            clone.roles = cleanRoles;
+            clone.is_multi_role = cleanRoles.length > 1;
+            if (clone.default_active_role && _isInternalDevRole(clone.default_active_role)) {
+                clone.default_active_role = cleanRoles[0].nama_role;
+            }
+            if (clone.role_utama && _isInternalDevRole(clone.role_utama)) {
+                clone.role_utama = cleanRoles[0].nama_role;
+            }
+            return clone;
+        });
+    }
+
     function _synthesizeAccountFromCatalogMeta(meta, roleCatalog) {
         var m = meta || {};
         var isDkt = Boolean(m.is_dokter) || String(m.default_layout_mode || '').toLowerCase() === 'topnav'
@@ -168,7 +199,7 @@
 
         rawRoles.forEach(function (rItem) {
             var rName = typeof rItem === 'string' ? rItem : (rItem && rItem.nama_role ? rItem.nama_role : '');
-            if (!rName) return;
+            if (!rName || _isInternalDevRole(rName)) return;
             var foundCat = catList.find(function (rc) {
                 return String(rc.nama_role || '').toUpperCase() === String(rName).toUpperCase();
             });
@@ -382,9 +413,12 @@
         loadPersistedUiState();
 
         var rawAccounts = Array.isArray(state.payload.accounts) ? state.payload.accounts : FALLBACK_ACCOUNTS;
-        state.roleCatalog = Array.isArray(state.payload.role_menu_catalog) ? state.payload.role_menu_catalog : [];
-        state.baseAccounts = rawAccounts.slice();
-        state.accounts = _applySessionAccountsFilter(state.baseAccounts, state.roleCatalog);
+        var rawCat = Array.isArray(state.payload.role_menu_catalog) ? state.payload.role_menu_catalog : [];
+        state.roleCatalog = rawCat.filter(function (rc) {
+            return rc && !_isInternalDevRole(rc.nama_role);
+        });
+        state.baseAccounts = _sanitizeAccountsForUser(rawAccounts);
+        state.accounts = _sanitizeAccountsForUser(_applySessionAccountsFilter(state.baseAccounts, state.roleCatalog));
 
         if (window.SimrsUatAccountsEngine) {
             window.SimrsUatAccountsEngine.init({
@@ -490,7 +524,10 @@
             $('#loginRoleInfo').html('<span class="text-muted">Tidak ada akun uji tersedia.</span>');
             return;
         }
-        var roleNames = (acct.roles || []).map(function (r) { return '<code>' + esc(r.nama_role) + '</code>'; }).join(' ');
+        var visibleRoles = (acct.roles || []).filter(function (r) {
+            return r && !_isInternalDevRole(r.nama_role);
+        });
+        var roleNames = visibleRoles.map(function (r) { return '<code>' + esc(r.nama_role) + '</code>'; }).join(' ');
         $('#loginRoleInfo').html(
             '<div><strong>Profesi:</strong> ' + esc(acct.profesi || '-') + ' &bull; <strong>Mode:</strong> <code>' + esc(acct.default_layout_mode || 'sidebar') + '</code></div>'
             + '<div style="margin-top:4px;"><strong>Role SIMRS:</strong> ' + (roleNames || '-') + '</div>'

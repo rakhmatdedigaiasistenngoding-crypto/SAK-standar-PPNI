@@ -808,3 +808,50 @@ mark.hl-match {
 #cpptWorkspaceHost .hist-tambahan-body {
   margin-top: 6px;
 }
+
+/* Indonesian Date Input Wrapper (dd/mm/yyyy & dd/mm/yyyy HH:mm) */
+#cpptWorkspaceHost .id-date-field {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+#cpptWorkspaceHost .id-datetime-field {
+  width: 100%;
+}
+#cpptWorkspaceHost .id-date-field .id-date-text {
+  padding-right: 28px !important;
+  font-variant-numeric: tabular-nums;
+}
+#cpptWorkspaceHost .id-date-filter-field .id-date-text {
+  width: 112px;
+  padding: 3px 26px 3px 6px !important;
+  font-size: 12px;
+}
+#cpptWorkspaceHost .id-date-btn {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  padding: 2px 4px;
+  font-size: 13px;
+  line-height: 1;
+  color: #475569;
+  z-index: 2;
+}
+#cpptWorkspaceHost .id-date-btn:hover {
+  color: #0f766e;
+}
+#cpptWorkspaceHost .id-date-native {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  border: 0;
+  padding: 0;
+}

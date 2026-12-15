@@ -118,30 +118,194 @@
     return null;
   }
 
+  function pad2(n) {
+    return n < 10 ? '0' + n : '' + n;
+  }
+
+  function isValidYmd(y, m, d) {
+    if (y < 1900 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return false;
+    var dt = new Date(y, m - 1, d);
+    return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+  }
+
+  function formatDateOnlyIndo(val) {
+    if (!val) return '-';
+    var s = String(val).trim();
+    if (!s) return '-';
+    if (/^\d{2}\/\d{2}\/\d{4}$/.test(s)) return s;
+    var iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (iso) return iso[3] + '/' + iso[2] + '/' + iso[1];
+    return s;
+  }
+
+  function parseIndoDateToIso(val) {
+    if (!val) return '';
+    var s = String(val).trim();
+    if (!s) return '';
+    var dmy = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if (dmy) {
+      var dd = parseInt(dmy[1], 10);
+      var mm = parseInt(dmy[2], 10);
+      var yyyy = parseInt(dmy[3], 10);
+      if (!isValidYmd(yyyy, mm, dd)) return '';
+      return yyyy + '-' + pad2(mm) + '-' + pad2(dd);
+    }
+    var iso = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (iso) {
+      var iy = parseInt(iso[1], 10), im = parseInt(iso[2], 10), id = parseInt(iso[3], 10);
+      return isValidYmd(iy, im, id) ? iso[1] + '-' + iso[2] + '-' + iso[3] : '';
+    }
+    return '';
+  }
+
+  function parseIndoDateTimeToParts(val) {
+    if (!val) return null;
+    var s = String(val).trim();
+    var mDmy = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[\s,]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+    if (mDmy) {
+      var dd = parseInt(mDmy[1], 10);
+      var mm = parseInt(mDmy[2], 10);
+      var yyyy = parseInt(mDmy[3], 10);
+      var hh = mDmy[4] !== undefined ? parseInt(mDmy[4], 10) : 0;
+      var mi = mDmy[5] !== undefined ? parseInt(mDmy[5], 10) : 0;
+      var ss = mDmy[6] !== undefined ? parseInt(mDmy[6], 10) : 0;
+      if (!isValidYmd(yyyy, mm, dd) || hh < 0 || hh > 23 || mi < 0 || mi > 59 || ss < 0 || ss > 59) return null;
+      var isoD = yyyy + '-' + pad2(mm) + '-' + pad2(dd);
+      var hm = pad2(hh) + ':' + pad2(mi);
+      var hms = hm + ':' + pad2(ss);
+      return {
+        isoDate: isoD,
+        hm: hm,
+        hms: hms,
+        sql: isoD + ' ' + hms,
+        localIso: isoD + 'T' + hm,
+        indoDate: pad2(dd) + '/' + pad2(mm) + '/' + yyyy,
+        indoDateTime: pad2(dd) + '/' + pad2(mm) + '/' + yyyy + ' ' + hm
+      };
+    }
+    var mIso = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{2}):(\d{2})(?::(\d{2}))?)?$/);
+    if (mIso) {
+      var iy = parseInt(mIso[1], 10), im = parseInt(mIso[2], 10), id = parseInt(mIso[3], 10);
+      var ih = mIso[4] !== undefined ? parseInt(mIso[4], 10) : 0;
+      var imi = mIso[5] !== undefined ? parseInt(mIso[5], 10) : 0;
+      var iss = mIso[6] !== undefined ? parseInt(mIso[6], 10) : 0;
+      if (!isValidYmd(iy, im, id) || ih < 0 || ih > 23 || imi < 0 || imi > 59 || iss < 0 || iss > 59) return null;
+      var isoD2 = mIso[1] + '-' + mIso[2] + '-' + mIso[3];
+      var hm2 = pad2(ih) + ':' + pad2(imi);
+      var hms2 = hm2 + ':' + pad2(iss);
+      return {
+        isoDate: isoD2,
+        hm: hm2,
+        hms: hms2,
+        sql: isoD2 + ' ' + hms2,
+        localIso: isoD2 + 'T' + hm2,
+        indoDate: mIso[3] + '/' + mIso[2] + '/' + mIso[1],
+        indoDateTime: mIso[3] + '/' + mIso[2] + '/' + mIso[1] + ' ' + hm2
+      };
+    }
+    return null;
+  }
+
   function formatDatetimeLocalNow() {
     var d = new Date();
-    var p = function (n) { return n < 10 ? '0' + n : '' + n; };
-    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes());
+    return pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
   }
 
   function sqlDateFromLocalInput(val) {
-    if (!val) return formatDatetimeLocalNow().replace('T', ' ') + ':00';
-    return val.replace('T', ' ') + (val.length === 16 ? ':00' : '');
+    var parsed = parseIndoDateTimeToParts(val);
+    if (parsed) return parsed.sql;
+    return parseIndoDateTimeToParts(formatDatetimeLocalNow()).sql;
   }
 
   function localInputFromSql(sqlDt) {
     if (!sqlDt) return formatDatetimeLocalNow();
-    return sqlDt.replace(' ', 'T').slice(0, 16);
+    var parsed = parseIndoDateTimeToParts(sqlDt);
+    return parsed ? parsed.indoDateTime : formatDatetimeLocalNow();
   }
+
+  function setIndoDateValue(inputId, val, includeTime) {
+    var el = $(inputId);
+    if (!el) return;
+    var pickerEl = $(inputId + '_picker');
+    var parsed = parseIndoDateTimeToParts(val);
+    if (includeTime) {
+      if (!parsed) parsed = parseIndoDateTimeToParts(formatDatetimeLocalNow());
+      el.value = parsed.indoDateTime;
+      if (pickerEl) pickerEl.value = parsed.localIso;
+    } else {
+      if (parsed) {
+        el.value = parsed.indoDate;
+        if (pickerEl) pickerEl.value = parsed.isoDate;
+      } else {
+        el.value = '';
+        if (pickerEl) pickerEl.value = '';
+      }
+    }
+  }
+
+  global.openIdDatePicker = function (pickerId, textId, includeTime) {
+    var picker = $(pickerId);
+    var txt = $(textId);
+    if (!picker) return;
+    if (txt && txt.value) {
+      var parsed = parseIndoDateTimeToParts(txt.value);
+      if (parsed) {
+        picker.value = includeTime ? parsed.localIso : parsed.isoDate;
+      }
+    }
+    if (typeof picker.showPicker === 'function') {
+      try {
+        picker.showPicker();
+        return;
+      } catch (e) {}
+    }
+    picker.focus();
+    picker.click();
+  };
+
+  global.syncPickerToIndoInput = function (pickerId, textId, includeTime) {
+    var picker = $(pickerId);
+    if (!picker || !picker.value) return;
+    setIndoDateValue(textId, picker.value, includeTime);
+    if (!includeTime && (textId === 'filter_tgl_mulai' || textId === 'filter_tgl_selesai')) {
+      if (typeof global.load_cppt === 'function') global.load_cppt();
+    }
+  };
+
+  global.onIndoDateTextChange = function (textId, pickerId, includeTime) {
+    var txt = $(textId);
+    if (!txt) return;
+    var raw = (txt.value || '').trim();
+    if (!raw) {
+      var pEmpty = $(pickerId);
+      if (pEmpty) pEmpty.value = '';
+      return;
+    }
+    var parsed = parseIndoDateTimeToParts(raw);
+    if (!parsed) {
+      showUatToast('Format tanggal harus ' + (includeTime ? 'dd/mm/yyyy HH:mm' : 'dd/mm/yyyy') + '.', 'error');
+      return;
+    }
+    txt.value = includeTime ? parsed.indoDateTime : parsed.indoDate;
+    var picker = $(pickerId);
+    if (picker) picker.value = includeTime ? parsed.localIso : parsed.isoDate;
+  };
 
   function formatTglIndo(sqlDt) {
     if (!sqlDt) return '-';
-    var p = sqlDt.split(' ');
-    var d = (p[0] || '').split('-');
+    var p = String(sqlDt).trim().split(/[\sT]+/);
     var t = (p[1] || '').slice(0, 5);
-    if (d.length === 3) return d[2] + '/' + d[1] + '/' + d[0] + (t ? ' ' + t + ' WIB' : '');
+    var dmy = (p[0] || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    if (dmy) return p[0] + (t ? ' ' + t + ' WIB' : '');
+    var iso = (p[0] || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (iso) return iso[3] + '/' + iso[2] + '/' + iso[1] + (t ? ' ' + t + ' WIB' : '');
     return sqlDt;
   }
+
+  global.formatDateOnlyIndo = formatDateOnlyIndo;
+  global.parseIndoDateToIso = parseIndoDateToIso;
+  global.formatTglIndo = formatTglIndo;
+  global.setIndoDateValue = setIndoDateValue;
 
   // =========================================================================
   // V2 AVATARS (SVG), SIDEBAR UNIT, SMART SPLIT, & PPA FILTER HELPERS
@@ -344,7 +508,7 @@
             '<div class="v2-patient-avatar">' + getPatientAvatarSvg(pt.jk) + '</div>' +
             '<div><h3 class="patient-name">' + esc(pt.nama_pasien) + '</h3><p class="patient-rm">No. RM: <b>' + esc(pt.no_rm) + '</b> | Reg: ' + esc(pt.no_reg) + '</p></div>' +
           '</div>' +
-          '<div class="patient-kv"><span class="k">Tempat, Tanggal Lahir : </span><span class="v">' + esc(pt.tempat_lahir) + ', ' + esc(pt.tgl_lahir) + '</span></div>' +
+          '<div class="patient-kv"><span class="k">Tempat, Tanggal Lahir : </span><span class="v">' + esc(pt.tempat_lahir) + ', ' + esc(formatDateOnlyIndo(pt.tgl_lahir)) + '</span></div>' +
           '<div class="patient-kv"><span class="k">Umur : </span><span class="v">' + esc(pt.umur) + '</span></div>' +
         '</div>' +
         '<div>' +
@@ -371,7 +535,7 @@
     $('cppt_nama_dokter').value = pt.nama_perawat;
     $('cppt_no_rm').value = pt.no_rm;
     $('cppt_no_reg').value = pt.no_reg;
-    $('cppt_tgl_perawatan').value = formatDatetimeLocalNow();
+    setIndoDateValue('cppt_tgl_perawatan', formatDatetimeLocalNow(), true);
     renderUnitSidebar(pt);
   }
 
@@ -2523,8 +2687,8 @@
     var sheetEl = $('cppt_print_sheet');
     if (!sheetEl) return;
     var pt = global.UatCpptAdapter.getPatientByReg(currentReg);
-    var tglMulai = $('filter_tgl_mulai') ? $('filter_tgl_mulai').value : '';
-    var tglSelesai = $('filter_tgl_selesai') ? $('filter_tgl_selesai').value : '';
+    var tglMulai = parseIndoDateToIso($('filter_tgl_mulai') ? $('filter_tgl_mulai').value : '');
+    var tglSelesai = parseIndoDateToIso($('filter_tgl_selesai') ? $('filter_tgl_selesai').value : '');
     var rows = (scope === 'norm')
       ? global.UatCpptAdapter.listCpptByRm(pt.no_rm, tglMulai, tglSelesai)
       : global.UatCpptAdapter.listCppt(currentReg, tglMulai, tglSelesai).slice().sort(function (a, b) {
@@ -2542,7 +2706,7 @@
             '<table class="print-cppt-subhdr" style="width:100%; border-collapse:collapse;">' +
               '<tr><td style="width:38%;">Nomor RM</td><td>: <b>' + esc(pt.no_rm) + '</b></td></tr>' +
               '<tr><td>Nama Pasien</td><td>: <b>' + esc(pt.nama_pasien) + '</b></td></tr>' +
-              '<tr><td>Tanggal Lahir</td><td>: ' + esc(pt.tempat_lahir) + ', ' + esc(pt.tgl_lahir) + '</td></tr>' +
+              '<tr><td>Tanggal Lahir</td><td>: ' + esc(pt.tempat_lahir) + ', ' + esc(formatDateOnlyIndo(pt.tgl_lahir)) + '</td></tr>' +
               '<tr><td>Ruangan</td><td>: ' + esc(pt.nama_ruangan) + '</td></tr>' +
               '<tr><td>Cakupan Cetak</td><td>: ' + (scope === 'norm' ? 'Seluruh No. RM' : 'No. Reg ' + esc(pt.no_reg)) + '</td></tr>' +
             '</table>' +
@@ -2649,8 +2813,8 @@
   };
 
   global.load_cppt = function () {
-    var tglMulai = $('filter_tgl_mulai').value;
-    var tglSelesai = $('filter_tgl_selesai').value;
+    var tglMulai = parseIndoDateToIso($('filter_tgl_mulai').value);
+    var tglSelesai = parseIndoDateToIso($('filter_tgl_selesai').value);
     var rows = global.UatCpptAdapter.listCppt(currentReg, tglMulai, tglSelesai);
     var pt = global.UatCpptAdapter.getPatientByReg(currentReg);
 
@@ -2934,7 +3098,7 @@
     $('title_forms_cppt').innerHTML = 'Lanjutkan Shift dari CPPT #' + esc(rec.id_soap_dr) + ' (Catatan Baru)';
     $('textSimpanButton_cppt').textContent = 'Simpan CPPT Baru';
     $('btn_batal_edit_cppt').style.display = 'none';
-    $('cppt_tgl_perawatan').value = formatDatetimeLocalNow();
+    setIndoDateValue('cppt_tgl_perawatan', formatDatetimeLocalNow(), true);
     $('cppt_evaluasi').value = '';
     $('cppt_penilaian').value = '';
 
@@ -2961,7 +3125,7 @@
   };
 
   global.lanjutkanCpptTerakhir = function () {
-    var rows = global.UatCpptAdapter.listCppt(currentReg, $('filter_tgl_mulai').value, $('filter_tgl_selesai').value);
+    var rows = global.UatCpptAdapter.listCppt(currentReg, parseIndoDateToIso($('filter_tgl_mulai').value), parseIndoDateToIso($('filter_tgl_selesai').value));
     var target = null;
     for (var i = 0; i < rows.length; i++) {
       if (classifyCpptRole(rows[i]) === 'PERAWAT' && rows[i].sak_payload) {
@@ -2987,7 +3151,7 @@
     $('title_forms_cppt').innerHTML = '&#9998; Mode Edit CPPT #' + idSoapDr;
     $('textSimpanButton_cppt').textContent = 'Update CPPT';
     $('btn_batal_edit_cppt').style.display = 'inline-flex';
-    $('cppt_tgl_perawatan').value = localInputFromSql(rec.tgl_perawatan);
+    setIndoDateValue('cppt_tgl_perawatan', localInputFromSql(rec.tgl_perawatan), true);
     $('cppt_evaluasi').value = rec.evaluasi || '';
     $('cppt_penilaian').value = rec.penilaian || '';
 
@@ -3064,7 +3228,7 @@
     $('title_forms_cppt').innerHTML = 'Catatan CPPT Baru';
     $('textSimpanButton_cppt').textContent = 'Simpan CPPT';
     $('btn_batal_edit_cppt').style.display = 'none';
-    $('cppt_tgl_perawatan').value = formatDatetimeLocalNow();
+    setIndoDateValue('cppt_tgl_perawatan', formatDatetimeLocalNow(), true);
     $('cppt_evaluasi').value = '';
     $('cppt_penilaian').value = '';
     renderGroupedSelected('s');
@@ -3224,10 +3388,9 @@
 
   // Boot
   document.addEventListener('DOMContentLoaded', function () {
-    var fEnd = $('filter_tgl_selesai');
-    if (fEnd) {
-      fEnd.value = Math.max(new Date().getFullYear() + 1, 2027) + '-12-31';
-    }
+    setIndoDateValue('filter_tgl_mulai', '01/01/2026', false);
+    var endYear = Math.max(new Date().getFullYear() + 1, 2027);
+    setIndoDateValue('filter_tgl_selesai', '31/12/' + endYear, false);
     var initPt = global.UatCpptAdapter.getPatientByReg(currentReg);
     unit_default_kategori_sak = resolveDefaultSakByRuangan(initPt);
     has_confirmed_cross_sak = false;

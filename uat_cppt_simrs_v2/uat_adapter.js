@@ -33,7 +33,7 @@
       kewarganegaraan: 'Indonesia',
       domisili_simulasi: 'Wilayah Simulasi (Bandar Lampung)',
       nama_ibu_kandung: 'Ny. Aminah (Fiktif)',
-      tgl_daftar_indo: '07 Desember 2026 - 07:45:00',
+      tgl_daftar_indo: '07/12/2026 07:45:00',
       jenis_pasien: 'Pasien dari IGD (Simulasi)',
       cara_bayar: 'Asuransi - BPJS / JKN (Simulasi PBI)',
       jenis_jaminan: 'BPJS PBI',
@@ -64,7 +64,7 @@
       kewarganegaraan: 'Indonesia',
       domisili_simulasi: 'Wilayah Simulasi (Metro)',
       nama_ibu_kandung: 'Ny. Sulastri (Fiktif)',
-      tgl_daftar_indo: '07 Desember 2026 - 08:30:00',
+      tgl_daftar_indo: '07/12/2026 08:30:00',
       jenis_pasien: 'Pasien Lama Rawat Jalan (Simulasi)',
       cara_bayar: 'Asuransi - BPJS / JKN (Simulasi Non-PBI)',
       jenis_jaminan: 'BPJS Non-PBI',
@@ -95,7 +95,7 @@
       kewarganegaraan: 'Indonesia',
       domisili_simulasi: 'Wilayah Simulasi (Bandar Lampung)',
       nama_ibu_kandung: 'Ny. Murniati (Fiktif)',
-      tgl_daftar_indo: '10 Desember 2026 - 08:50:00',
+      tgl_daftar_indo: '10/12/2026 08:50:00',
       jenis_pasien: 'Pasien Lama Rawat Jalan (Simulasi)',
       cara_bayar: 'Asuransi - BPJS / JKN (Simulasi Non-PBI)',
       jenis_jaminan: 'BPJS Non-PBI',
@@ -390,14 +390,24 @@
       }
       return PATIENTS[0];
     },
+    _toIsoDate: function (val) {
+      if (!val) return '';
+      var s = String(val).trim();
+      var dmy = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+      if (dmy) return dmy[3] + '-' + dmy[2] + '-' + dmy[1];
+      var iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      return iso ? iso[1] + '-' + iso[2] + '-' + iso[3] : '';
+    },
     listCppt: function (noReg, tglMulai, tglSelesai) {
       var store = loadStore();
       var list = (store[noReg] || []).slice();
-      if (tglMulai || tglSelesai) {
+      var isoMulai = this._toIsoDate(tglMulai);
+      var isoSelesai = this._toIsoDate(tglSelesai);
+      if (isoMulai || isoSelesai) {
         list = list.filter(function (row) {
           var dPart = (row.tgl_perawatan || '').slice(0, 10);
-          if (tglMulai && dPart && dPart < tglMulai) return false;
-          if (tglSelesai && dPart && dPart > tglSelesai) return false;
+          if (isoMulai && dPart && dPart < isoMulai) return false;
+          if (isoSelesai && dPart && dPart > isoSelesai) return false;
           return true;
         });
       }
@@ -409,12 +419,14 @@
     listCpptByRm: function (noRm, tglMulai, tglSelesai) {
       var store = loadStore();
       var all = [];
+      var isoMulai = this._toIsoDate(tglMulai);
+      var isoSelesai = this._toIsoDate(tglSelesai);
       Object.keys(store).forEach(function (regKey) {
         (store[regKey] || []).forEach(function (row) {
           if (row.no_rm !== noRm) return;
           var dPart = (row.tgl_perawatan || '').slice(0, 10);
-          if (tglMulai && dPart && dPart < tglMulai) return;
-          if (tglSelesai && dPart && dPart > tglSelesai) return;
+          if (isoMulai && dPart && dPart < isoMulai) return;
+          if (isoSelesai && dPart && dPart > isoSelesai) return;
           all.push(row);
         });
       });
@@ -538,9 +550,12 @@
     },
     addUatNote: function (category, text) {
       var notes = this.listUatNotes();
+      var now = new Date();
+      var p2 = function (n) { return n < 10 ? '0' + n : '' + n; };
+      var tsIndo = p2(now.getDate()) + '/' + p2(now.getMonth() + 1) + '/' + now.getFullYear() + ' ' + p2(now.getHours()) + ':' + p2(now.getMinutes()) + ':' + p2(now.getSeconds());
       notes.unshift({
         id: Date.now(),
-        ts: new Date().toLocaleString('id-ID'),
+        ts: tsIndo,
         category: category || 'UI/Alur CPPT V2',
         text: text
       });

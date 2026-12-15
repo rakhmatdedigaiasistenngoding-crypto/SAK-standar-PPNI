@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@2.4.18/dist/css/AdminLTE.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@2.4.18/dist/css/skins/_all-skins.min.css">
     <link rel="stylesheet" href="assets/uat-base-styles.css?v=2026121516">
-    <link rel="stylesheet" href="styles.css?v=58152294d8">
+    <link rel="stylesheet" href="styles.css?v=20261215_1620">
     <link rel="stylesheet" href="assets/cppt-uat-v3-overrides.css?v=ee0765beae">
 </head>
 <body class="hold-transition skin-green sidebar-mini layout-sidebar-mode">
@@ -160,7 +160,11 @@
                                                     <label class="control-label">Perawat</label>
                                                     <div style="display:grid; grid-template-columns: 1.4fr 1fr; gap:8px;">
                                                         <input type="text" readonly class="form-control" id="cppt_nama_dokter">
-                                                        <input type="datetime-local" class="form-control" id="cppt_tgl_perawatan">
+                                                        <div class="id-date-field id-datetime-field">
+                                                            <input type="text" class="form-control id-date-text" id="cppt_tgl_perawatan" placeholder="dd/mm/yyyy HH:mm" maxlength="16" autocomplete="off" inputmode="numeric" onchange="window.onIndoDateTextChange && window.onIndoDateTextChange('cppt_tgl_perawatan','cppt_tgl_perawatan_picker',true)">
+                                                            <button type="button" class="id-date-btn" onclick="window.openIdDatePicker('cppt_tgl_perawatan_picker','cppt_tgl_perawatan',true)" title="Pilih tanggal & jam (dd/mm/yyyy HH:mm)" aria-label="Pilih tanggal dan jam">&#128197;</button>
+                                                            <input type="datetime-local" class="id-date-native" id="cppt_tgl_perawatan_picker" tabindex="-1" aria-hidden="true" onchange="window.syncPickerToIndoInput('cppt_tgl_perawatan_picker','cppt_tgl_perawatan',true)">
+                                                        </div>
                                                     </div>
                                                 </div>
 
@@ -255,9 +259,17 @@
                                                 </div>
                                                 <form class="filter-inline" onsubmit="window.load_cppt(); return false;">
                                                     <label style="font-size:11.5px;">Mulai</label>
-                                                    <input type="date" class="form-control" style="width:auto; padding:3px 6px; font-size:12px;" id="filter_tgl_mulai" value="2026-01-01">
+                                                    <div class="id-date-field id-date-filter-field">
+                                                        <input type="text" class="form-control id-date-text" id="filter_tgl_mulai" value="01/01/2026" placeholder="dd/mm/yyyy" maxlength="10" autocomplete="off" inputmode="numeric" onchange="window.onIndoDateTextChange && window.onIndoDateTextChange('filter_tgl_mulai','filter_tgl_mulai_picker',false)">
+                                                        <button type="button" class="id-date-btn" onclick="window.openIdDatePicker('filter_tgl_mulai_picker','filter_tgl_mulai',false)" title="Pilih tanggal mulai (dd/mm/yyyy)" aria-label="Pilih tanggal mulai">&#128197;</button>
+                                                        <input type="date" class="id-date-native" id="filter_tgl_mulai_picker" value="2026-01-01" tabindex="-1" aria-hidden="true" onchange="window.syncPickerToIndoInput('filter_tgl_mulai_picker','filter_tgl_mulai',false)">
+                                                    </div>
                                                     <label style="font-size:11.5px;">Selesai</label>
-                                                    <input type="date" class="form-control" style="width:auto; padding:3px 6px; font-size:12px;" id="filter_tgl_selesai" value="2027-12-31">
+                                                    <div class="id-date-field id-date-filter-field">
+                                                        <input type="text" class="form-control id-date-text" id="filter_tgl_selesai" value="31/12/2027" placeholder="dd/mm/yyyy" maxlength="10" autocomplete="off" inputmode="numeric" onchange="window.onIndoDateTextChange && window.onIndoDateTextChange('filter_tgl_selesai','filter_tgl_selesai_picker',false)">
+                                                        <button type="button" class="id-date-btn" onclick="window.openIdDatePicker('filter_tgl_selesai_picker','filter_tgl_selesai',false)" title="Pilih tanggal selesai (dd/mm/yyyy)" aria-label="Pilih tanggal selesai">&#128197;</button>
+                                                        <input type="date" class="id-date-native" id="filter_tgl_selesai_picker" value="2027-12-31" tabindex="-1" aria-hidden="true" onchange="window.syncPickerToIndoInput('filter_tgl_selesai_picker','filter_tgl_selesai',false)">
+                                                    </div>
                                                     <button type="button" class="btn btn-xs btn-info" onclick="window.load_cppt()">Refresh</button>
                                                     <label class="mode-kalimat-toggle" style="background:#3c8dbc; border-color:#367fa9;" title="Default: Mode Poin. Centang untuk menampilkan riwayat CPPT Perawat dalam versi kalimat baku PPNI.">
                                                         <input type="checkbox" id="chk_history_mode_kalimat" onchange="window.toggleHistoryKalimatMode(this.checked)">
@@ -485,13 +497,13 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="assets/feedback-config.js?v=34d1911b2a"></script>
 <script src="assets/uat-crypto-client.js?v=9aadbc2ed2"></script>
-<script src="assets/uat-accounts-engine.js?v=6a37e01a51"></script>
+<script src="assets/uat-accounts-engine.js?v=2026121518"></script>
 <script src="assets/uat-print-helpers.js?v=0e5ff43690"></script>
 <script src="assets/uat-evaluation-form.js?v=2026121515"></script>
 <script src="assets/uat-feedback-widget.js?v=9782f5cee1"></script>
 <script src="sak_master_28.js?v=7fbcd3f2a4"></script>
-<script src="uat_adapter.js?v=2c078f65e6"></script>
-<script src="app.js?v=dd9f6f49d4"></script>
-<script src="assets/cppt-perawat-uat-app.js?v=2026121517"></script>
+<script src="uat_adapter.js?v=20261215_1620"></script>
+<script src="app.js?v=20261215_1620"></script>
+<script src="assets/cppt-perawat-uat-app.js?v=2026121518"></script>
 </body>
 </html>

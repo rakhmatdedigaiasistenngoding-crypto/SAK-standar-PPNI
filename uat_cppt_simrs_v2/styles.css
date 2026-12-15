@@ -1,49 +1,21 @@
-/* AdminLTE 2 / SIMRS Authentic Offline Theme for UAT CPPT Perawat */
-*, *::before, *::after { box-sizing: border-box; }
-html, body {
-  margin: 0; padding: 0;
-  font-family: 'Source Sans Pro', 'Segoe UI', Roboto, Arial, sans-serif;
-  font-size: 13px; line-height: 1.45;
-  color: #333; background: #ecf0f5;
-}
+/* Scoped CPPT v2 overrides under #cpptWorkspaceHost so AdminLTE 2.4 & uat-base-styles.css render cleanly */
+#cpptWorkspaceHost { padding: 10px 14px 24px; max-width: none; color: #333; font-size: 13px; line-height: 1.45; }
+#cpptWorkspaceHost .content-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; padding: 0; }
+#cpptWorkspaceHost .content-header h1 { margin: 0; font-size: 20px; font-weight: 600; color: #222; }
+#cpptWorkspaceHost .content-header h1 small { font-size: 13px; color: #666; font-weight: 400; margin-left: 6px; }
+#cpptWorkspaceHost .breadcrumb-bar { font-size: 12px; color: #666; }
 
-/* Top UAT Control Bar */
-.uat-topbar {
-  background: #222d32; color: #fff;
-  padding: 8px 14px;
-  display: flex; align-items: center; justify-content: space-between;
-  flex-wrap: wrap; gap: 10px;
-  border-bottom: 3px solid #00a65a;
-}
-.uat-brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.uat-badge-env {
-  background: #00a65a; color: #fff; font-size: 11px; font-weight: 700;
-  padding: 3px 8px; border-radius: 3px; letter-spacing: 0.3px;
-}
-.uat-topbar-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.uat-patient-select {
-  background: #fff; color: #222; border: 1px solid #3c8dbc; border-radius: 3px;
-  padding: 4px 8px; font-size: 12px; font-weight: 600;
-}
-
-/* Content wrapper & boxes (AdminLTE 2 authentic) */
-.content-wrapper { padding: 10px 12px 24px; max-width: 1580px; margin: 0 auto; }
-.content-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-.content-header h1 { margin: 0; font-size: 20px; font-weight: 600; color: #222; }
-.content-header h1 small { font-size: 13px; color: #666; font-weight: 400; margin-left: 6px; }
-.breadcrumb-bar { font-size: 12px; color: #666; }
-
-.box { position: relative; border-radius: 3px; background: #fff; border-top: 3px solid #d2d6de; margin-bottom: 12px; box-shadow: 0 1px 1px rgba(0,0,0,0.08); }
-.box.box-solid { border-top: 0; }
-.box.box-success.box-solid { border: 1px solid #00a65a; }
-.box.box-primary.box-solid { border: 1px solid #3c8dbc; }
-.box-header { color: #444; display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; position: relative; border-bottom: 1px solid #f4f4f4; flex-wrap: wrap; gap: 8px; }
-.box-header.bg-blue { background: #3c8dbc; color: #fff; }
-.box-success.box-solid > .box-header { background: #00a65a; color: #fff; }
-.box-primary.box-solid > .box-header { background: #3c8dbc; color: #fff; }
-.box-title { margin: 0; font-size: 15px; font-weight: 600; }
-.box-body { padding: 10px 12px; }
-.box-footer { border-top: 1px solid #f4f4f4; padding: 10px 12px; background: #fff; }
+#cpptWorkspaceHost .box, .modal-backdrop-uat .box { position: relative; border-radius: 3px; background: #fff; border-top: 3px solid #d2d6de; margin-bottom: 12px; box-shadow: 0 1px 1px rgba(0,0,0,0.08); }
+#cpptWorkspaceHost .box.box-solid { border-top: 0; }
+#cpptWorkspaceHost .box.box-success.box-solid { border: 1px solid #00a65a; }
+#cpptWorkspaceHost .box.box-primary.box-solid { border: 1px solid #3c8dbc; }
+#cpptWorkspaceHost .box-header { color: #444; display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; position: relative; border-bottom: 1px solid #f4f4f4; flex-wrap: wrap; gap: 8px; }
+#cpptWorkspaceHost .box-header.bg-blue { background: #3c8dbc; color: #fff; }
+#cpptWorkspaceHost .box-success.box-solid > .box-header { background: #00a65a; color: #fff; }
+#cpptWorkspaceHost .box-primary.box-solid > .box-header { background: #3c8dbc; color: #fff; }
+#cpptWorkspaceHost .box-title { margin: 0; font-size: 15px; font-weight: 600; }
+#cpptWorkspaceHost .box-body { padding: 10px 12px; }
+#cpptWorkspaceHost .box-footer { border-top: 1px solid #f4f4f4; padding: 10px 12px; background: #fff; }
 
 /* Patient Card (mirrors info_registrasi_pasien.php) */
 .patient-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
@@ -101,53 +73,57 @@ html, body {
 .btn-scroll-form { background: #3c8dbc; bottom: 68px; }
 .btn-scroll-history { background: #dd4b39; }
 
-/* Buttons & Badges */
-.btn {
+.uat-patient-select {
+  background: #fff; color: #222; border: 1px solid #3c8dbc; border-radius: 3px;
+  padding: 4px 8px; font-size: 12px; font-weight: 600; max-width: 100%;
+}
+/* Buttons & Badges scoped to CPPT workspace & modals */
+#cpptWorkspaceHost .btn, .modal-backdrop-uat .btn {
   display: inline-flex; align-items: center; gap: 5px;
   padding: 5px 10px; font-size: 12px; font-weight: 600; line-height: 1.4;
   border-radius: 3px; border: 1px solid #ccc; background: #f4f4f4; color: #333;
   cursor: pointer; text-decoration: none;
 }
-.btn:hover { filter: brightness(0.96); }
-.btn-xs { padding: 2px 7px; font-size: 11px; }
-.btn-sm { padding: 5px 10px; font-size: 12.5px; }
-.btn-block { width: 100%; justify-content: center; }
-.btn-primary { background: #3c8dbc; border-color: #367fa9; color: #fff; }
-.btn-success { background: #00a65a; border-color: #008d4c; color: #fff; }
-.btn-warning { background: #f39c12; border-color: #e08e0b; color: #fff; }
-.btn-danger { background: #dd4b39; border-color: #d73925; color: #fff; }
-.btn-info { background: #00c0ef; border-color: #00acd6; color: #fff; }
-.btn-purple { background: #605ca8; border-color: #555299; color: #fff; }
-.btn-default { background: #f4f4f4; border-color: #ddd; color: #444; }
+#cpptWorkspaceHost .btn:hover, .modal-backdrop-uat .btn:hover { filter: brightness(0.96); }
+#cpptWorkspaceHost .btn-xs, .modal-backdrop-uat .btn-xs { padding: 2px 7px; font-size: 11px; }
+#cpptWorkspaceHost .btn-sm, .modal-backdrop-uat .btn-sm { padding: 5px 10px; font-size: 12.5px; }
+#cpptWorkspaceHost .btn-block, .modal-backdrop-uat .btn-block { width: 100%; justify-content: center; }
+#cpptWorkspaceHost .btn-primary, .modal-backdrop-uat .btn-primary { background: #3c8dbc; border-color: #367fa9; color: #fff; }
+#cpptWorkspaceHost .btn-success, .modal-backdrop-uat .btn-success { background: #00a65a; border-color: #008d4c; color: #fff; }
+#cpptWorkspaceHost .btn-warning, .modal-backdrop-uat .btn-warning { background: #f39c12; border-color: #e08e0b; color: #fff; }
+#cpptWorkspaceHost .btn-danger, .modal-backdrop-uat .btn-danger { background: #dd4b39; border-color: #d73925; color: #fff; }
+#cpptWorkspaceHost .btn-info, .modal-backdrop-uat .btn-info { background: #00c0ef; border-color: #00acd6; color: #fff; }
+#cpptWorkspaceHost .btn-purple, .modal-backdrop-uat .btn-purple { background: #605ca8; border-color: #555299; color: #fff; }
+#cpptWorkspaceHost .btn-default, .modal-backdrop-uat .btn-default { background: #f4f4f4; border-color: #ddd; color: #444; }
 .btn-sak-toggle.active { box-shadow: inset 0 2px 4px rgba(0,0,0,0.18); font-weight: 700; }
-.btn-group { display: inline-flex; flex-wrap: wrap; gap: 3px; }
+#cpptWorkspaceHost .btn-group, .modal-backdrop-uat .btn-group { display: inline-flex; flex-wrap: wrap; gap: 3px; }
 
-.badge, .label {
+#cpptWorkspaceHost .badge, #cpptWorkspaceHost .label, .modal-backdrop-uat .badge, .modal-backdrop-uat .label {
   display: inline-block; padding: 2px 7px; font-size: 11px; font-weight: 700;
   border-radius: 3px; color: #fff; vertical-align: middle;
 }
-.bg-green { background: #00a65a; }
-.bg-yellow { background: #f39c12; }
-.bg-blue { background: #3c8dbc; }
-.bg-red { background: #dd4b39; }
-.bg-teal { background: #008080; color: #fff; }
-.bg-purple { background: #605ca8; color: #fff; }
-.bg-gray { background: #777; }
-.bg-pink { background: #ec4899; color: #fff; }
+#cpptWorkspaceHost .bg-green, .modal-backdrop-uat .bg-green { background: #00a65a; }
+#cpptWorkspaceHost .bg-yellow, .modal-backdrop-uat .bg-yellow { background: #f39c12; }
+#cpptWorkspaceHost .bg-blue, .modal-backdrop-uat .bg-blue { background: #3c8dbc; }
+#cpptWorkspaceHost .bg-red, .modal-backdrop-uat .bg-red { background: #dd4b39; }
+#cpptWorkspaceHost .bg-teal, .modal-backdrop-uat .bg-teal { background: #008080; color: #fff; }
+#cpptWorkspaceHost .bg-purple, .modal-backdrop-uat .bg-purple { background: #605ca8; color: #fff; }
+#cpptWorkspaceHost .bg-gray, .modal-backdrop-uat .bg-gray { background: #777; }
+#cpptWorkspaceHost .bg-pink, .modal-backdrop-uat .bg-pink { background: #ec4899; color: #fff; }
 
 /* Horizontal Form Layout (mirrors input_cppt.php) */
-.form-row { display: grid; grid-template-columns: 145px minmax(0, 1fr); gap: 10px; margin-bottom: 12px; align-items: start; }
-@media (max-width: 720px) { .form-row { grid-template-columns: 1fr; } }
-.control-label { font-weight: 700; font-size: 13px; color: #333; padding-top: 6px; text-align: right; }
-@media (max-width: 720px) { .control-label { text-align: left; } }
+#cpptWorkspaceHost .form-row { display: grid; grid-template-columns: 145px minmax(0, 1fr); gap: 10px; margin-bottom: 12px; align-items: start; }
+@media (max-width: 720px) { #cpptWorkspaceHost .form-row { grid-template-columns: 1fr; } }
+#cpptWorkspaceHost .control-label { font-weight: 700; font-size: 13px; color: #333; padding-top: 6px; text-align: right; }
+@media (max-width: 720px) { #cpptWorkspaceHost .control-label { text-align: left; } }
 .sak-trigger-label { cursor: pointer; color: #222; }
 .sak-trigger-label:hover { color: #008080; }
-.form-control {
+#cpptWorkspaceHost .form-control, .modal-backdrop-uat .form-control {
   width: 100%; padding: 6px 10px; font-size: 13px; border: 1px solid #d2d6de;
   border-radius: 3px; background: #fff; color: #333; font-family: inherit;
 }
-.form-control:focus { outline: none; border-color: #3c8dbc; }
-.form-control[readonly] { background: #eee; }
+#cpptWorkspaceHost .form-control:focus, .modal-backdrop-uat .form-control:focus { outline: none; border-color: #3c8dbc; }
+#cpptWorkspaceHost .form-control[readonly], .modal-backdrop-uat .form-control[readonly] { background: #eee; }
 .well-sak {
   background: #fff; border: 1px solid #d2d6de; border-radius: 4px;
   min-height: 44px; padding: 10px 12px; cursor: pointer; font-size: 13.5px;
@@ -324,9 +300,9 @@ html, body {
 .dpjp-strip-revisi { margin-top: 8px; padding: 7px 9px; background: #fff7ed; border: 1px solid #f97316; border-radius: 4px; color: #9a3412; font-size: 11.5px; }
 .dpjp-strip-waiting { margin-top: 8px; padding: 7px 9px; background: #fffde7; border: 1px dashed #fbc02d; border-radius: 4px; color: #856404; font-size: 11.5px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
 
-/* Modal System */
+/* Modal System (above Bootstrap .modal 1050 & .uat-sim-bar 1030) */
 .modal-backdrop-uat {
-  position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 1050;
+  position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 1060;
   display: none; align-items: flex-start; justify-content: center;
   padding: 24px 12px; overflow-y: auto;
 }
@@ -439,7 +415,7 @@ mark.hl-match {
 .kalimat-para { margin: 0 0 6px; text-align: left; line-height: 1.75; color: #111827; }
 .kalimat-para:last-child { margin-bottom: 0; }
 .kal-chip {
-  display: inline; padding: 1px 6px; border-radius: 3px;
+  display: inline; padding: 1px 4px; border-radius: 3px;
   font-weight: 700; font-size: 12.5px;
   box-decoration-break: clone; -webkit-box-decoration-break: clone;
 }
@@ -463,10 +439,13 @@ mark.hl-match {
 }
 .print-cppt-table thead { display: table-header-group; }
 .print-cppt-table th { background: #f1f5f9; text-align: center; font-weight: 700; }
-.print-cppt-table tr { page-break-inside: avoid; }
+.print-cppt-table tr { page-break-inside: auto; break-inside: auto; }
 .print-cppt-subhdr td { border: 0; padding: 1px 4px; font-size: 11px; }
 .print-soap-row { margin: 0 0 4px; line-height: 1.45; }
 .print-soap-row:last-child { margin-bottom: 0; }
+.kal-slki-ind-list { display: block; margin-top: 2px; }
+.kal-slki-ind-line { display: block; padding-left: 8px; page-break-inside: avoid; break-inside: avoid; }
+.kal-slki-lt-line { display: block; margin-top: 3px; }
 
 /* 2-Column SLKI Indicator Scoring (Dropdown di Atas + Radio Pill 1..5 di Bawah + Smart Auto-Target 5) */
 .slki-score-select { padding: 4px 6px; font-size: 12px; margin-bottom: 5px; }
@@ -507,6 +486,8 @@ mark.hl-match {
   animation: uatToastIn .22s ease-out;
 }
 .uat-toast.is-info { background: #3c8dbc; border-left-color: #1d4ed8; }
+.uat-toast.is-warn { background: #d97706; border-left-color: #92400e; }
+.uat-toast.is-error { background: #dd4b39; border-left-color: #991b1b; }
 .uat-toast-close {
   background: transparent; border: none; color: #fff; font-size: 17px; font-weight: 800;
   cursor: pointer; line-height: 1; padding: 0 2px; opacity: 0.85;
@@ -518,11 +499,46 @@ mark.hl-match {
 }
 
 @media print {
-  html, body { background: #fff !important; color: #000 !important; }
-  .uat-topbar, .content-wrapper, .modal-backdrop-uat, .no-print { display: none !important; }
-  .print-only-sheet { display: block !important; width: 100%; padding: 4mm; }
-  .print-only-sheet .kal-chip { background: transparent !important; border: none !important; padding: 0 !important; color: #000 !important; font-weight: 700 !important; }
-  .print-only-sheet .badge, .print-only-sheet .plan-kat-pill { background: transparent !important; color: #000 !important; border: 0.75px solid #444 !important; padding: 0 3px !important; font-weight: 700 !important; }
+  @page { size: A4 portrait; margin: 10mm; }
+  html, body {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .uat-topbar, #loginScreen, #appShell, .modal-backdrop-uat, .no-print { display: none !important; }
+  #cppt_print_sheet.print-only-sheet {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+    padding: 4mm;
+  }
+  .print-cppt-table { page-break-inside: auto !important; }
+  .print-cppt-table tr, .print-cppt-table td, .print-cppt-table th {
+    page-break-inside: auto !important;
+    break-inside: auto !important;
+  }
+  .print-only-sheet .kal-chip,
+  .print-only-sheet .badge,
+  .print-only-sheet .label,
+  .print-only-sheet .plan-kat-pill,
+  .print-only-sheet .kal-ind {
+    background: transparent !important;
+    color: #000 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    font-weight: 700 !important;
+    font-size: inherit !important;
+    display: inline !important;
+    vertical-align: baseline !important;
+  }
 }
 
 
@@ -623,6 +639,9 @@ mark.hl-match {
 }
 .v2-cppt-grid.is-split #v2_form_pane { display: flex; }
 .v2-cppt-grid.is-split #v2_history_pane { height: 100%; min-height: 0; }
+.v2-cppt-grid.is-split .plan-split-grid { grid-template-columns: 1fr; }
+.v2-cppt-grid.is-split .cppt-col-form .box-footer { padding-right: 54px !important; }
+.v2-cppt-grid.is-split .btn-scroll-form { bottom: 14px; right: 14px; width: 34px; height: 34px; font-size: 14px; }
 @media (max-width: 1080px) {
   .v2-cppt-grid.is-split { grid-template-columns: 1fr; height: auto; }
   .v2-cppt-grid.is-split #v2_history_pane { min-height: 460px; }
@@ -681,7 +700,16 @@ mark.hl-match {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
 }
 
-/* 1366x768 Hospital Monitor Modal Responsiveness */
+.v2-siki-empty-box {
+  border: 1px dashed #c4b5fd; border-left: 4px solid #7c3aed; border-radius: 4px;
+  padding: 10px 12px; margin-bottom: 10px; background: #faf7ff;
+}
+.v2-siki-empty-note {
+  font-size: 12px; color: #5b21b6; background: #ede9fe;
+  padding: 5px 8px; border-radius: 4px; margin: 6px 0;
+}
+
+/* 1366x768 Hospital Monitor Modal & Split Responsiveness */
 .modal-backdrop-uat {
   padding: 12px; align-items: center; overflow-y: auto;
 }
@@ -696,15 +724,87 @@ mark.hl-match {
 #container_list_sak_s, #container_list_sak_o {
   max-height: calc(100vh - 375px) !important; min-height: 170px;
 }
-@media (max-height: 800px) {
+@media (max-height: 820px) {
   .modal-hdr { padding: 9px 14px; }
   .modal-bdy { padding: 10px 14px; }
   .modal-ftr { padding: 8px 14px; }
   #container_list_sak_s, #container_list_sak_o {
     max-height: calc(100vh - 345px) !important;
   }
+  .v2-patient-card .box-body { padding: 8px 10px; }
+  .patient-kv { margin-bottom: 1.5px; font-size: 12px; }
+  .v2-cppt-grid #v2_history_pane { height: calc(100vh - 285px); min-height: 400px; }
+  .v2-cppt-grid.is-split { height: calc(100vh - 225px); min-height: 410px; }
 }
 @media (max-width: 1400px) {
-  .content-wrapper { padding: 8px 10px 16px; }
-  .form-row { grid-template-columns: 120px minmax(0, 1fr); gap: 8px; }
+  #cpptWorkspaceHost { padding: 8px 10px 14px; }
+  #cpptWorkspaceHost .form-row { grid-template-columns: 120px minmax(0, 1fr); gap: 8px; }
+}
+
+/* Numbered Separated Checklist Items & Pure-Black Comma Separator */
+#cpptWorkspaceHost .sak-chk-list {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 2px;
+}
+#cpptWorkspaceHost .sak-chk-item-wrap {
+  display: inline-flex;
+  align-items: baseline;
+}
+#cpptWorkspaceHost .sak-chk-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+#cpptWorkspaceHost .sak-chk-num {
+  font-weight: 800;
+  color: #111827;
+  font-size: 11px;
+}
+#cpptWorkspaceHost .sak-chk-comma {
+  color: #000000 !important;
+  font-weight: 800;
+  margin: 0 5px 0 2px;
+}
+
+/* Collapsible Diagnosa Tambahan (< 80%) - Default Minimized */
+#cpptWorkspaceHost .hist-tambahan-collapse {
+  margin-top: 6px;
+  border: 1px solid #fbcfe8;
+  border-radius: 5px;
+  background: #fdf2f8;
+  padding: 4px 8px;
+}
+#cpptWorkspaceHost .hist-tambahan-summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #9d174d;
+  user-select: none;
+  padding: 2px 0;
+}
+#cpptWorkspaceHost .hist-tambahan-summary::-webkit-details-marker { display: none; }
+#cpptWorkspaceHost .hist-tambahan-arrow {
+  display: inline-block;
+  font-size: 10px;
+  transition: transform .15s ease;
+}
+#cpptWorkspaceHost .hist-tambahan-collapse[open] > .hist-tambahan-summary .hist-tambahan-arrow {
+  transform: rotate(90deg);
+}
+#cpptWorkspaceHost .hist-tambahan-body {
+  margin-top: 6px;
 }

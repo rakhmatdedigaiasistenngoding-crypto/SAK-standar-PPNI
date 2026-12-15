@@ -1,0 +1,85 @@
+/* UAT CPPT Perawat v3 Non-Invasive Layout & Modal Layering Overlay
+ * Dimuat setelah styles.css sehingga update styles.css/app.js tidak merusak cangkang AdminLTE UAT v3.
+ */
+#cpptWorkspaceHost.content-wrapper {
+    max-width: none !important;
+    margin-left: 230px;
+    margin-right: 0 !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    padding: 10px 14px 24px !important;
+}
+
+body.layout-topnav-mode #cpptWorkspaceHost.content-wrapper,
+body.layout-sidebar-mode.sidebar-collapse #cpptWorkspaceHost.content-wrapper {
+    margin-left: 0 !important;
+}
+
+@media (max-width: 767px) {
+    body.layout-sidebar-mode #cpptWorkspaceHost.content-wrapper {
+        margin-left: 0 !important;
+    }
+}
+
+.modal-backdrop-uat {
+    z-index: 1060 !important;
+}
+
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 10mm;
+    }
+    html,
+    body {
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+        overflow-x: visible !important;
+        overflow-y: visible !important;
+    }
+    #loginScreen,
+    #appShell,
+    .modal-backdrop-uat {
+        display: none !important;
+    }
+    #cpptWorkspaceHost.content-wrapper {
+        margin-left: 0 !important;
+    }
+    #cppt_print_sheet,
+    #cppt_print_sheet.print-only-sheet {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+    }
+    .print-cppt-table {
+        page-break-inside: auto !important;
+    }
+    .print-cppt-table tr,
+    .print-cppt-table td,
+    .print-cppt-table th {
+        page-break-inside: auto !important;
+        break-inside: auto !important;
+    }
+    .print-only-sheet .kal-chip,
+    .print-only-sheet .badge,
+    .print-only-sheet .label,
+    .print-only-sheet .plan-kat-pill,
+    .print-only-sheet .kal-ind {
+        background: transparent !important;
+        color: #000 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        font-weight: 700 !important;
+        font-size: inherit !important;
+        display: inline !important;
+        vertical-align: baseline !important;
+    }
+}

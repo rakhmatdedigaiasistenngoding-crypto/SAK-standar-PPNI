@@ -1,0 +1,9 @@
+# SIMRS UAT Public Static Repo — Anti-Leak Policy (0% PII)
+data/cppt_perawat_demo.local.json
+data/*_demo.local.json
+*.local.json
+*.secret.json
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db

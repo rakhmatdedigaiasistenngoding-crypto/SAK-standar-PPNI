@@ -1,0 +1,8 @@
+# Anti-Leak & Local Dev Files (0% PII)
+*_demo.local.json
+*.local.json
+*.secret.json
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db

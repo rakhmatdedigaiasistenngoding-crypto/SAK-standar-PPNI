@@ -217,6 +217,21 @@
     { id: 'rajal_ganti_dokter', label: 'GANTI DOKTER', icon: '&#128260;', highlight: true, desc: 'Tab Ganti Dokter DPJP di Nurse Station (hak akses operasional berbasis SPO internal RS pada KRS-16).' }
   ];
 
+  var EXTRA_TAB_META = {
+    ranap_gizi: {
+      label: 'CPPT / Catatan Gizi Rawat Inap',
+      desc: 'Tab Gizi pada panel Perawat | Gizi Rawat Inap SIMRS asli. Tahap uji coba V2 berfokus pada fitur CPPT Perawat SAK 3S.'
+    }
+  };
+
+  function findContextTabMeta(tabId) {
+    var all = RANAP_MENUS.concat(RAJAL_MENUS);
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].id === tabId) return all[i];
+    }
+    return EXTRA_TAB_META[tabId] || null;
+  }
+
   function renderUnitSidebar(pt) {
     var isRanap = (pt && pt.layanan_tipe === 'RANAP');
     var topBar = $('v2_ranap_top_bar');
@@ -230,10 +245,8 @@
     var items = isRanap ? RANAP_MENUS : RAJAL_MENUS;
     nav.innerHTML = items.map(function (it) {
       var cls = (it.isCppt ? 'active' : '') + (it.highlight ? ' is-highlight' : '');
-      var noteSafe = esc(it.desc || '').replace(/'/g, '&#39;');
-      var lblSafe = esc(it.label).replace(/'/g, '&#39;');
       return '<li class="' + cls.trim() + '" data-tab-id="' + esc(it.id) + '">' +
-        '<a onclick="window.switchContextTab(\'' + esc(it.id) + '\', \'' + lblSafe + '\', \'' + noteSafe + '\')">' +
+        '<a onclick="window.switchContextTab(\'' + esc(it.id) + '\')">' +
           '<span class="v2-side-ico">' + it.icon + '</span>' +
           '<span>' + esc(it.label) + '</span>' +
         '</a>' +
@@ -279,17 +292,22 @@
     applyShellLayoutState();
   };
 
+  global.closeFormPanel = function () {
+    if (save_method_cppt === 'edit' || active_carry_from_id) {
+      resetFormCppt(false);
+    }
+    global.setFormPanelOpen(false);
+  };
+
   global.toggleFormPanel = function () {
     if (is_form_open) {
-      global.setFormPanelOpen(false);
-    } else {
-      if (save_method_cppt !== 'edit' && !active_carry_from_id) {
-        resetFormCppt(true);
-      }
-      global.setFormPanelOpen(true);
-      var sc = $('form_cppt_scroll_area');
-      if (sc && typeof sc.scrollTo === 'function') sc.scrollTo({ top: 0, behavior: 'smooth' });
+      global.closeFormPanel();
+      return;
     }
+    resetFormCppt(true);
+    global.setFormPanelOpen(true);
+    var sc = $('form_cppt_scroll_area');
+    if (sc && typeof sc.scrollTo === 'function') sc.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   global.toggleV2Sidebar = function () {
@@ -374,10 +392,15 @@
   };
 
   global.switchContextTab = function (tabId, label, extraNote) {
+    var meta = findContextTabMeta(tabId);
+    var resolvedLabel = label || (meta ? meta.label : tabId);
+    var resolvedNote = extraNote || (meta && meta.desc ? meta.desc : 'Ditampilkan sebagai cangkang navigasi Perawat SIMRS asli agar alur penempatan menu terasa familier saat UAT. Tahap uji coba V2 berfokus pada fitur CPPT Perawat SAK 3S.');
     document.querySelectorAll('#v2_side_nav li').forEach(function (li) {
       if (li.getAttribute('data-tab-id') === tabId) li.classList.add('active');
       else li.classList.remove('active');
     });
+    if ($('tab_ranap_perawat')) $('tab_ranap_perawat').classList.toggle('active', tabId !== 'ranap_gizi');
+    if ($('tab_ranap_gizi')) $('tab_ranap_gizi').classList.toggle('active', tabId === 'ranap_gizi');
     var notice = $('uat_other_tab_notice');
     var ws = $('cppt_perawat_workspace');
     if (tabId === 'tab_cppt_perawat') {
@@ -386,10 +409,8 @@
     } else {
       if (notice) notice.style.display = 'block';
       if (ws) ws.style.display = 'none';
-      if ($('uat_other_tab_name')) $('uat_other_tab_name').textContent = label || tabId;
-      if ($('uat_other_tab_desc')) {
-        $('uat_other_tab_desc').textContent = extraNote || 'Ditampilkan sebagai cangkang navigasi Perawat SIMRS asli agar alur penempatan menu terasa familier saat UAT. Tahap uji coba V2 berfokus pada fitur CPPT Perawat SAK 3S.';
-      }
+      if ($('uat_other_tab_name')) $('uat_other_tab_name').textContent = resolvedLabel;
+      if ($('uat_other_tab_desc')) $('uat_other_tab_desc').textContent = resolvedNote;
     }
   };
 
@@ -456,6 +477,11 @@
       if (pillP) pillP.textContent = label;
       if (banP) banP.innerHTML = '<span>' + esc(bannerText) + '</span>';
     }
+    var formBadge = $('v2_form_sak_badge');
+    if (formBadge) {
+      formBadge.className = 'badge ' + (isJiwa ? 'bg-blue' : 'bg-yellow');
+      formBadge.textContent = label + (kat !== unit_default_kategori_sak ? ' (Lintas Unit)' : ' (Default)');
+    }
   }
 
   // =========================================================================
@@ -498,7 +524,7 @@
     // side 'O': Mayor Objektif, Minor Objektif, Kondisi Klinis Terkait (+ Penyebab/FR jika user buka dari O juga opsional - pisahkan jelas agar intuitif)
     if (side === 'S') {
       if (det.kategori === 'Mayor' || det.kategori === 'Minor') return det.jenis === 'Subjektif';
-      return ['Penyebab', 'Fisiologis', 'Psikologis', 'Situasional', 'Faktor Mekanis', 'Faktor Risiko'].indexOf(det.kategori) !== -1;
+      return ['Penyebab', 'Fisiologis', 'Psikologis', 'Situasional', 'Faktor Mekanis', 'Faktor Ekonomi', 'Faktor Lingkungan', 'Faktor Risiko'].indexOf(det.kategori) !== -1;
     } else {
       if (det.kategori === 'Mayor' || det.kategori === 'Minor') return det.jenis === 'Objektif';
       return det.kategori === 'Kondisi Klinis Terkait';
@@ -509,7 +535,7 @@
     if (flt === 'ALL') return true;
     if (flt === 'Mayor') return det.kategori === 'Mayor';
     if (flt === 'Minor') return det.kategori === 'Minor';
-    if (flt === 'Etiologi') return ['Penyebab', 'Fisiologis', 'Psikologis', 'Situasional', 'Faktor Mekanis', 'Faktor Risiko'].indexOf(det.kategori) !== -1;
+    if (flt === 'Etiologi') return ['Penyebab', 'Fisiologis', 'Psikologis', 'Situasional', 'Faktor Mekanis', 'Faktor Ekonomi', 'Faktor Lingkungan', 'Faktor Risiko'].indexOf(det.kategori) !== -1;
     if (flt === 'Kondisi') return det.kategori === 'Kondisi Klinis Terkait';
     return true;
   }
@@ -560,7 +586,7 @@
         bodyHtml += '<div class="sak-subcat-label">' + hlText(catLbl, qRaw) + ' <small style="font-weight:600; color:#64748b;">(' + byCat[catLbl].length + ')</small></div>';
         byCat[catLbl].forEach(function (det) {
           if (isTidakTersedia(det.item)) {
-            bodyHtml += '<div class="sak-readonly-row"><i class="fa fa-info-circle"></i> ' + hlText(det.item, qRaw) + ' (keterangan buku PPNI &mdash; tanpa input checkbox)</div>';
+            bodyHtml += '<div class="sak-readonly-row">&#9432; ' + hlText(det.item, qRaw) + ' (keterangan buku PPNI &mdash; tanpa input checkbox)</div>';
           } else {
             var checked = selected_sdki_ids.indexOf(det.id) !== -1;
             bodyHtml +=
@@ -704,17 +730,29 @@
   };
 
   global.openSakSModal = function () {
-    snapshot_s = { ids: selected_sdki_ids.slice(), ft: sak_s_freeteks };
+    snapshot_s = {
+      ids: selected_sdki_ids.slice(),
+      ft: sak_s_freeteks,
+      kat: current_kategori_sak,
+      confirmed: has_confirmed_cross_sak
+    };
     $('sak_s_freeteks').value = sak_s_freeteks;
     applySakThemeToModals(current_kategori_sak);
     renderSakDetailModal('s');
     $('modal_sak_s').classList.add('open');
+    if ($('container_list_sak_s')) $('container_list_sak_s').scrollTop = 0;
+    var mb = document.querySelector('#modal_sak_s .modal-bdy');
+    if (mb) mb.scrollTop = 0;
   };
 
   global.batalSakS = function () {
     if (snapshot_s) {
       selected_sdki_ids = snapshot_s.ids.slice();
       sak_s_freeteks = snapshot_s.ft;
+      has_confirmed_cross_sak = !!snapshot_s.confirmed;
+      if (snapshot_s.kat && snapshot_s.kat !== current_kategori_sak) {
+        global.switchKategoriSak(snapshot_s.kat, true);
+      }
     }
     $('modal_sak_s').classList.remove('open');
   };
@@ -724,20 +762,33 @@
     $('modal_sak_s').classList.remove('open');
     renderGroupedSelected('s');
     calculateSakInference();
+    syncPlanWithActiveDiagnoses(false);
   };
 
   global.openSakOModal = function () {
-    snapshot_o = { ids: selected_sdki_ids.slice(), ft: sak_o_freeteks };
+    snapshot_o = {
+      ids: selected_sdki_ids.slice(),
+      ft: sak_o_freeteks,
+      kat: current_kategori_sak,
+      confirmed: has_confirmed_cross_sak
+    };
     $('sak_o_freeteks').value = sak_o_freeteks;
     applySakThemeToModals(current_kategori_sak);
     renderSakDetailModal('o');
     $('modal_sak_o').classList.add('open');
+    if ($('container_list_sak_o')) $('container_list_sak_o').scrollTop = 0;
+    var mb = document.querySelector('#modal_sak_o .modal-bdy');
+    if (mb) mb.scrollTop = 0;
   };
 
   global.batalSakO = function () {
     if (snapshot_o) {
       selected_sdki_ids = snapshot_o.ids.slice();
       sak_o_freeteks = snapshot_o.ft;
+      has_confirmed_cross_sak = !!snapshot_o.confirmed;
+      if (snapshot_o.kat && snapshot_o.kat !== current_kategori_sak) {
+        global.switchKategoriSak(snapshot_o.kat, true);
+      }
     }
     $('modal_sak_o').classList.remove('open');
   };
@@ -747,7 +798,26 @@
     $('modal_sak_o').classList.remove('open');
     renderGroupedSelected('o');
     calculateSakInference();
+    syncPlanWithActiveDiagnoses(false);
   };
+
+  function renderNumberedChecklistHtml(items, colorClass) {
+    var list = (items || []).map(function (it) {
+      return typeof it === 'string' ? it : (it && it.item ? String(it.item) : '');
+    }).filter(Boolean);
+    if (!list.length) return '';
+    return '<span class="sak-chk-list">' + list.map(function (txt, idx) {
+      var comma = (idx < list.length - 1) ? '<span class="sak-chk-comma">,</span>' : '';
+      return '<span class="sak-chk-item-wrap">' +
+               '<span class="sak-chk-item ' + (colorClass || '') + '">' +
+                 '<span class="sak-chk-num">[' + (idx + 1) + ']</span> ' +
+                 '<span>' + esc(txt) + '</span>' +
+               '</span>' +
+               comma +
+             '</span>';
+    }).join('') + '</span>';
+  }
+  global.renderNumberedChecklistHtml = renderNumberedChecklistHtml;
 
   function renderGroupedSelected(side) {
     var sideUpper = side.toUpperCase();
@@ -768,24 +838,51 @@
       return;
     }
 
+    var katOrder = ['Mayor', 'Minor', 'Penyebab', 'Fisiologis', 'Psikologis', 'Situasional', 'Faktor Mekanis', 'Faktor Ekonomi', 'Faktor Lingkungan', 'Faktor Risiko', 'Kondisi Klinis Terkait'];
     var html = '<div style="line-height:1.55;">';
     var plain = (sideUpper === 'S' ? 'Subjektif SAK:\n' : 'Objektif SAK:\n');
 
     grouped.forEach(function (g) {
       var lbl = g.diag.kode_sdki + ' ' + g.diag.nama_diagnosa;
       var katBadge = '<span class="badge ' + (g.diag.kategori_sak === 'JIWA' ? 'bg-blue' : 'bg-yellow') + '" style="font-size:10px; margin-right:4px;">' + esc(g.diag.kategori_sak) + '</span>';
-      html += '<div style="margin-bottom:6px;">' + katBadge + '<b style="color:#3c8dbc;">' + esc(lbl) + '</b><ul style="margin:3px 0 0; padding-left:18px;">' +
-              g.items.map(function (it) { return '<li><span class="badge ' + getSdkiKatBadgeClass(it.kategori) + '" style="font-size:10px;">' + esc(it.kategori) + '</span> ' + esc(it.item) + '</li>'; }).join('') +
-              '</ul></div>';
-      plain += '- [' + g.diag.kategori_sak + '] ' + lbl + ':\n' + g.items.map(function (it) { return '  * ' + it.item; }).join('\n') + '\n';
+      var diagCls = g.diag.kategori_sak === 'FISIK' ? 'sak-text-fisik' : 'sak-text-jiwa';
+      var byKat = {};
+      var katKeys = [];
+      g.items.forEach(function (it) {
+        var k = it.kategori || 'Lainnya';
+        if (!byKat[k]) {
+          byKat[k] = [];
+          katKeys.push(k);
+        }
+        byKat[k].push(it);
+      });
+      katKeys.sort(function (a, b) {
+        var ia = katOrder.indexOf(a);
+        var ib = katOrder.indexOf(b);
+        if (ia === -1 && ib === -1) return 0;
+        if (ia === -1) return 1;
+        if (ib === -1) return -1;
+        return ia - ib;
+      });
+      var rowsHtml = katKeys.map(function (k) {
+        return '<div class="hist-sak-kat-row">' +
+                 '<span class="badge ' + getSdkiKatBadgeClass(k) + ' hist-sak-kat-badge">' + esc(k) + '</span>' +
+                 renderNumberedChecklistHtml(byKat[k], getSdkiKatTextClass(k)) +
+               '</div>';
+      }).join('');
+      html += '<div class="hist-sak-group">' +
+                '<div class="hist-sak-diag-hdr">' + katBadge + '<span class="' + diagCls + '">' + esc(lbl) + '</span></div>' +
+                '<div class="hist-sak-kat-list">' + rowsHtml + '</div>' +
+              '</div>';
+      plain += '- [' + g.diag.kategori_sak + '] ' + lbl + ':\n' + g.items.map(function (it, idx) { return '  * [' + (idx + 1) + '] ' + it.item; }).join('\n') + '\n';
     });
 
     if (freeText.trim()) {
       var lines = freeText.split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
       if (lines.length) {
-        html += '<div style="margin-bottom:4px;"><b style="color:#008080;"><i class="fa fa-pencil"></i> Lain-lain (Bebas)</b><ul style="margin:3px 0 0; padding-left:18px;">' +
-                lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul></div>';
-        plain += '- Lain-lain (Bebas):\n' + lines.map(function (l) { return '  * ' + l; }).join('\n') + '\n';
+        html += '<div class="hist-sak-group"><div class="hist-sak-diag-hdr" style="color:#0f766e;"><span class="badge bg-teal" style="font-size:10px;">Bebas</span><span>Lain-lain (Bebas)</span></div>' +
+                renderNumberedChecklistHtml(lines, '') + '</div>';
+        plain += '- Lain-lain (Bebas):\n' + lines.map(function (l, idx) { return '  * [' + (idx + 1) + '] ' + l; }).join('\n') + '\n';
       }
     }
 
@@ -821,7 +918,7 @@
       var mayorSelected = mayorSelectable.filter(function (x) { return ids.indexOf(x.id) !== -1; });
       var frSelected = dets.filter(function (x) { return x.kategori === 'Faktor Risiko' && ids.indexOf(x.id) !== -1; });
       var causeSelected = dets.filter(function (x) {
-        return ['Penyebab', 'Fisiologis', 'Psikologis', 'Situasional', 'Faktor Mekanis'].indexOf(x.kategori) !== -1 &&
+        return ['Penyebab', 'Fisiologis', 'Psikologis', 'Situasional', 'Faktor Mekanis', 'Faktor Ekonomi', 'Faktor Lingkungan'].indexOf(x.kategori) !== -1 &&
                ids.indexOf(x.id) !== -1;
       });
       var kondSelected = dets.filter(function (x) { return x.kategori === 'Kondisi Klinis Terkait' && ids.indexOf(x.id) !== -1; });
@@ -916,18 +1013,31 @@
     return /\.\s*$/.test(str) ? str : (str + '.');
   }
 
-  function buildSakSentencesFromPayload(payload, fallbackRaw) {
+  function formatSubjektifPhrase(item) {
+    var s = String(item || '').trim();
+    if (!s) return '';
+    s = s.replace(/^(?:mengeluh(?:kan)?|melaporkan)\s+/i, '');
+    return lowerFirst(s);
+  }
+
+  function buildSakSentencesFromPayload(payload, fallbackRaw, opts) {
     var fb = fallbackRaw || {};
+    var excludeTambahan = !!(opts && opts.excludeTambahan);
     if (!payload) {
       return {
         s: fb.s || '-',
         o: fb.o || '-',
         a: fb.a || '-',
+        aPri: fb.a || '-',
+        aTam: '',
+        tamCount: 0,
         p: fb.p || '-',
         intruksi: fb.intruksi || '',
         sHtml: fb.s ? esc(fb.s) : '-',
         oHtml: fb.o ? esc(fb.o) : '-',
         aHtml: fb.a ? esc(fb.a) : '-',
+        aPriHtml: fb.a ? esc(fb.a) : '-',
+        aTamHtml: '',
         pHtml: fb.p ? esc(fb.p) : '-',
         intruksiHtml: fb.intruksi ? esc(fb.intruksi) : ''
       };
@@ -942,15 +1052,15 @@
       (d.sdki_detail || []).forEach(function (det) {
         if (ids.indexOf(det.id) === -1 || isTidakTersedia(det.item)) return;
         if ((det.kategori === 'Mayor' || det.kategori === 'Minor') && det.jenis === 'Subjektif') sSym.push(det.item);
-        else if (['Penyebab', 'Fisiologis', 'Psikologis', 'Situasional', 'Faktor Mekanis'].indexOf(det.kategori) !== -1) sCause.push(det.item);
+        else if (['Penyebab', 'Fisiologis', 'Psikologis', 'Situasional', 'Faktor Mekanis', 'Faktor Ekonomi', 'Faktor Lingkungan'].indexOf(det.kategori) !== -1) sCause.push(det.item);
         else if (det.kategori === 'Faktor Risiko') sFr.push(det.item);
       });
     });
     var sSentences = [];
     var sHtmlList = [];
     if (sSym.length) {
-      sSentences.push('Pasien mengeluh/melaporkan ' + joinListId(sSym.map(lowerFirst)) + '.');
-      sHtmlList.push('Pasien mengeluh/melaporkan ' + joinListId(sSym.map(function (it) { return kalChip('kal-sdki-s', lowerFirst(it)); })) + '.');
+      sSentences.push('Pasien mengeluh/melaporkan ' + joinListId(sSym.map(formatSubjektifPhrase)) + '.');
+      sHtmlList.push('Pasien mengeluh/melaporkan ' + joinListId(sSym.map(function (it) { return kalChip('kal-sdki-s', formatSubjektifPhrase(it)); })) + '.');
     }
     if (sCause.length) {
       sSentences.push('Faktor penyebab yang teridentifikasi meliputi ' + joinListId(sCause.map(lowerFirst)) + '.');
@@ -1008,12 +1118,16 @@
     var inf = computeInferredDiagnosesFromIds(ids);
     var priEntries = inf.prioritas || [];
     var tamEntries = inf.tambahan || [];
-    var allEntries = priEntries.concat(tamEntries);
+    var activeEntriesForA = excludeTambahan ? priEntries : priEntries.concat(tamEntries);
     var aSentences = [];
     var aHtmlList = [];
-    allEntries.forEach(function (entry, idx) {
+    var aPriSentences = [];
+    var aPriHtmlList = [];
+    var aTamSentences = [];
+    var aTamHtmlList = [];
+
+    var buildAEntryLine = function (entry, idxNum, isPri, totalVisible) {
       var d = entry.diag;
-      var isPri = idx < priEntries.length;
       var gejalaDets = (d.sdki_detail || []).filter(function (det) {
         return (det.kategori === 'Mayor' || det.kategori === 'Minor') && !isTidakTersedia(det.item) && ids.indexOf(det.id) !== -1;
       });
@@ -1054,19 +1168,39 @@
       }
       line = ensureDot(line);
       hLine = ensureDotHtml(hLine);
-      if (allEntries.length > 1) {
-        line = (idx + 1) + '. ' + line;
-        hLine = (idx + 1) + '. ' + hLine;
+      if (totalVisible > 1) {
+        line = (idxNum + 1) + '. ' + line;
+        hLine = (idxNum + 1) + '. ' + hLine;
       }
-      aSentences.push(line);
-      aHtmlList.push(hLine);
+      return { line: line, hLine: hLine };
+    };
+
+    priEntries.forEach(function (entry, idx) {
+      var resA = buildAEntryLine(entry, idx, true, activeEntriesForA.length);
+      aPriSentences.push(resA.line);
+      aPriHtmlList.push(resA.hLine);
+      aSentences.push(resA.line);
+      aHtmlList.push(resA.hLine);
     });
+    if (!excludeTambahan) {
+      tamEntries.forEach(function (entry, tIdx) {
+        var resT = buildAEntryLine(entry, priEntries.length + tIdx, false, activeEntriesForA.length);
+        aTamSentences.push(resT.line);
+        aTamHtmlList.push(resT.hLine);
+        aSentences.push(resT.line);
+        aHtmlList.push(resT.hLine);
+      });
+    }
     var icdList = (payload.penunjang_draft && payload.penunjang_draft.diagnosa_icd && payload.penunjang_draft.diagnosa_icd.length)
       ? payload.penunjang_draft.diagnosa_icd
       : (fb.diagnosa ? String(fb.diagnosa).split(',').map(function (x) { return x.trim(); }).filter(Boolean) : []);
     if (icdList.length) {
-      aSentences.push('Diagnosis medis pendukung (ICD-10): ' + joinListId(icdList) + '.');
-      aHtmlList.push('Diagnosis medis pendukung (ICD-10): ' + joinListId(icdList.map(function (c) { return kalChip('kal-icd', c); })) + '.');
+      var icdTxt = 'Diagnosis medis pendukung (ICD-10): ' + joinListId(icdList) + '.';
+      var icdHtml = 'Diagnosis medis pendukung (ICD-10): ' + joinListId(icdList.map(function (c) { return kalChip('kal-icd', c); })) + '.';
+      aPriSentences.push(icdTxt);
+      aPriHtmlList.push(icdHtml);
+      aSentences.push(icdTxt);
+      aHtmlList.push(icdHtml);
     }
 
     // 4. (P) Plan & Instruksi (SLKI + SIKI O-T-E-K)
@@ -1076,6 +1210,28 @@
     var pHtmlList = [];
     var instrSentences = [];
     var instrHtmlList = [];
+    var allEntries = excludeTambahan ? priEntries : priEntries.concat(tamEntries);
+
+    var formatSlkiIndLines = function (arr, isHtml) {
+      var list = (arr || []).filter(Boolean);
+      if (!list.length) return '';
+      var mapLine = function (item, idx) {
+        var suffix = '.';
+        if (list.length === 2) {
+          suffix = (idx === 0) ? ' dan' : '.';
+        } else if (list.length > 2) {
+          if (idx === list.length - 2) suffix = ', dan';
+          else if (idx < list.length - 2) suffix = ',';
+        }
+        return isHtml
+          ? ('<span class="kal-slki-ind-line">' + item + suffix + '</span>')
+          : (item + suffix);
+      };
+      if (isHtml) {
+        return '<span class="kal-slki-ind-list">' + list.map(mapLine).join('') + '</span>';
+      }
+      return '\n' + list.map(mapLine).join('\n');
+    };
 
     allEntries.forEach(function (entry) {
       var d = entry.diag;
@@ -1089,16 +1245,16 @@
         (slki.indikator || []).forEach(function (ind) {
           var sc = getIndScoreObj(st, ind.id);
           if (sc.awal && sc.target) {
-            indPhrases.push(lowerFirst(ind.indikator) + ' dari skor ' + sc.awal + ' (' + lowerFirst(sc.awalLabel) + ') menjadi skor ' + sc.target + ' (' + lowerFirst(sc.targetLabel) + ')');
+            indPhrases.push(lowerFirst(ind.indikator) + ' Awal (' + sc.awal + '-' + sc.awalLabel + ') menjadi Target (' + sc.target + '-' + sc.targetLabel + ')');
             indHtmlPhrases.push('<span class="kal-ind">' + esc(lowerFirst(ind.indikator)) + '</span> ' +
-              kalBadge('badge-awal', 'Awal (' + sc.awal + '-' + sc.awalLabel + ')') + ' &rarr; ' +
+              kalBadge('badge-awal', 'Awal (' + sc.awal + '-' + sc.awalLabel + ')') + ' menjadi ' +
               kalBadge('badge-target', 'Target (' + sc.target + '-' + sc.targetLabel + ')'));
           } else if (sc.target) {
-            indPhrases.push(lowerFirst(ind.indikator) + ' target skor ' + sc.target + ' (' + lowerFirst(sc.targetLabel) + ')');
+            indPhrases.push(lowerFirst(ind.indikator) + ' Target (' + sc.target + '-' + sc.targetLabel + ')');
             indHtmlPhrases.push('<span class="kal-ind">' + esc(lowerFirst(ind.indikator)) + '</span> ' +
               kalBadge('badge-target', 'Target (' + sc.target + '-' + sc.targetLabel + ')'));
           } else if (sc.awal) {
-            indPhrases.push(lowerFirst(ind.indikator) + ' skor awal ' + sc.awal + ' (' + lowerFirst(sc.awalLabel) + ')');
+            indPhrases.push(lowerFirst(ind.indikator) + ' Awal (' + sc.awal + '-' + sc.awalLabel + ')');
             indHtmlPhrases.push('<span class="kal-ind">' + esc(lowerFirst(ind.indikator)) + '</span> ' +
               kalBadge('badge-awal', 'Awal (' + sc.awal + '-' + sc.awalLabel + ')'));
           }
@@ -1111,10 +1267,10 @@
         var diagNm = normalizeDiagNameForSentence(d.nama_diagnosa) + ' (' + d.kode_sdki + ')';
         var slkiSent = 'Untuk diagnosis ' + diagNm + ', setelah dilakukan tindakan keperawatan selama ' +
           dur + ' x 24 jam, diharapkan luaran ' + slki.nama_outcome + ' (' + slki.kode_slki + ') ' + exp;
-        if (indPhrases.length) slkiSent += ' dengan kriteria hasil: ' + joinListId(indPhrases);
-        slkiSent = ensureDot(slkiSent);
+        if (indPhrases.length) slkiSent += ' dengan kriteria hasil:' + formatSlkiIndLines(indPhrases, false);
+        else slkiSent = ensureDot(slkiSent);
         if (chosenLt.length) {
-          slkiSent += ' Luaran tambahan yang dipantau meliputi ' + joinListId(chosenLt) + '.';
+          slkiSent += '\nLuaran tambahan yang dipantau meliputi ' + joinListId(chosenLt) + '.';
         }
         pSentences.push(slkiSent);
 
@@ -1122,17 +1278,27 @@
           kalBadge('bg-gray', dur + ' x 24 jam') + ', diharapkan luaran ' +
           kalBadge('bg-yellow', slki.nama_outcome + ' (' + slki.kode_slki + ')') + ' ' +
           kalBadge('bg-blue', exp);
-        if (indHtmlPhrases.length) slkiHtml += ' dengan kriteria hasil: ' + joinListId(indHtmlPhrases);
-        slkiHtml = ensureDotHtml(slkiHtml);
+        if (indHtmlPhrases.length) slkiHtml += ' dengan kriteria hasil:' + formatSlkiIndLines(indHtmlPhrases, true);
+        else slkiHtml = ensureDotHtml(slkiHtml);
         if (chosenLt.length) {
-          slkiHtml += ' Luaran tambahan yang dipantau meliputi ' + joinListId(chosenLt.map(function (x) { return kalChip('kal-lt', x); })) + '.';
+          slkiHtml += '<span class="kal-slki-lt-line">Luaran tambahan yang dipantau meliputi ' + joinListId(chosenLt.map(function (x) { return kalChip('kal-lt', x); })) + '.</span>';
         }
         pHtmlList.push(slkiHtml);
       }
 
       (d.siki || []).forEach(function (sk) {
         var skSt = sikiStMap[sk.id_siki] || sikiStMap[String(sk.id_siki)];
-        if (!skSt || !skSt.checked_ids || !skSt.checked_ids.length) return;
+        var manualNote = skSt ? String(skSt.manual_note || '').trim() : '';
+        var hasChecked = !!(skSt && skSt.checked_ids && skSt.checked_ids.length);
+        if (!hasChecked && !manualNote) return;
+        if (!(sk.details || []).length && manualNote) {
+          pSentences.push('Rencana intervensi ' + sk.nama_intervensi + ' (' + sk.kode_pertemuan + ') mencatat instruksi manual: ' + ensureDot(manualNote));
+          pHtmlList.push('Rencana intervensi ' + kalBadge('bg-purple', sk.nama_intervensi + ' (' + sk.kode_pertemuan + ')') + ' mencatat instruksi manual: ' + kalChip('kal-siki-item', manualNote) + '.');
+          instrSentences.push('Instruksi ' + sk.nama_intervensi + ' (' + d.kode_sdki + '): ' + ensureDot(manualNote));
+          instrHtmlList.push('Instruksi ' + kalBadge('bg-purple', sk.nama_intervensi + ' (' + d.kode_sdki + ')') + ': ' + kalChip('kal-siki-item', manualNote) + '.');
+          return;
+        }
+        if (!hasChecked) return;
         var custMap = skSt.custom_instr || {};
         var pillarClauses = [];
         var pillarHtmlClauses = [];
@@ -1168,17 +1334,24 @@
       });
     });
 
+    var defaultEmptyA = excludeTambahan ? '-' : (fb.a || '-');
+    var defaultEmptyAHtml = excludeTambahan ? '-' : (fb.a ? esc(fb.a) : '-');
     return {
       s: sSentences.join('\n') || (fb.s || '-'),
       o: oSentences.join('\n') || (fb.o || '-'),
-      a: aSentences.join('\n') || (fb.a || '-'),
-      p: pSentences.join('\n') || (fb.p || '-'),
-      intruksi: instrSentences.join('\n') || (fb.intruksi || ''),
+      a: aSentences.join('\n') || defaultEmptyA,
+      aPri: aPriSentences.join('\n') || defaultEmptyA,
+      aTam: aTamSentences.join('\n'),
+      tamCount: excludeTambahan ? 0 : tamEntries.length,
+      p: pSentences.join('\n') || (excludeTambahan ? '-' : (fb.p || '-')),
+      intruksi: instrSentences.join('\n') || (excludeTambahan ? '' : (fb.intruksi || '')),
       sHtml: sHtmlList.join('\n') || (fb.s ? esc(fb.s) : '-'),
       oHtml: oHtmlList.join('\n') || (fb.o ? esc(fb.o) : '-'),
-      aHtml: aHtmlList.join('\n') || (fb.a ? esc(fb.a) : '-'),
-      pHtml: pHtmlList.join('\n') || (fb.p ? esc(fb.p) : '-'),
-      intruksiHtml: instrHtmlList.join('\n') || (fb.intruksi ? esc(fb.intruksi) : '')
+      aHtml: aHtmlList.join('\n') || defaultEmptyAHtml,
+      aPriHtml: aPriHtmlList.join('\n') || defaultEmptyAHtml,
+      aTamHtml: aTamHtmlList.join('\n'),
+      pHtml: pHtmlList.join('\n') || (excludeTambahan ? '-' : (fb.p ? esc(fb.p) : '-')),
+      intruksiHtml: instrHtmlList.join('\n') || (excludeTambahan ? '' : (fb.intruksi ? esc(fb.intruksi) : ''))
     };
   }
   global.buildSakSentencesFromPayload = buildSakSentencesFromPayload;
@@ -1339,7 +1512,9 @@
 
   function getSikiState(siki) {
     if (!siki_state[siki.id_siki]) {
-      siki_state[siki.id_siki] = { checked_ids: [], custom_instr: {} };
+      siki_state[siki.id_siki] = { checked_ids: [], custom_instr: {}, manual_note: '' };
+    } else if (siki_state[siki.id_siki].manual_note === undefined) {
+      siki_state[siki.id_siki].manual_note = '';
     }
     return siki_state[siki.id_siki];
   }
@@ -1457,31 +1632,42 @@
       var sikis = d.siki || [];
       var sikiBlocks = sikis.map(function (sk) {
         var skSt = getSikiState(sk);
+        var details = sk.details || [];
         var pillars = ['Observasi', 'Terapeutik', 'Edukasi', 'Kolaborasi'];
         var pHtml = '';
-        pillars.forEach(function (kat) {
-          var dets = (sk.details || []).filter(function (det) {
-            if (det.kategori !== kat) return false;
-            return !q || (det.item + ' ' + kat + ' ' + sk.nama_intervensi + ' ' + d.kode_sdki + ' ' + d.nama_diagnosa).toLowerCase().indexOf(q) !== -1;
+        if (!details.length) {
+          var hayEmpty = (sk.kode_pertemuan + ' ' + sk.nama_intervensi + ' ' + d.kode_sdki + ' ' + d.nama_diagnosa + ' manual kosong').toLowerCase();
+          if (q && hayEmpty.indexOf(q) === -1) return '';
+          pHtml =
+            '<div class="v2-siki-empty-box">' +
+              '<div class="v2-siki-empty-note"><b>[MISSING_DOCUMENT / Master SAK Belum Terisi]:</b> Rincian butir Observasi, Terapeutik, Edukasi, &amp; Kolaborasi untuk intervensi <b>' + esc(sk.kode_pertemuan) + ' &mdash; ' + esc(sk.nama_intervensi) + '</b> belum tersedia pada basis data master 28 SAK saat ini (tidak dilakukan fabrikasi item). Anda dapat mengisi catatan instruksi manual dari buku SIKI PPNI (opsional):</div>' +
+              '<textarea class="form-control" rows="2" style="margin-top:6px; font-size:12px;" placeholder="Ketik instruksi intervensi manual untuk ' + esc(sk.kode_pertemuan) + ' (opsional)..." oninput="window.setSikiManualNote(' + sk.id_siki + ', this.value)">' + esc(skSt.manual_note || '') + '</textarea>' +
+            '</div>';
+        } else {
+          pillars.forEach(function (kat) {
+            var dets = details.filter(function (det) {
+              if (det.kategori !== kat) return false;
+              return !q || (det.item + ' ' + kat + ' ' + sk.nama_intervensi + ' ' + d.kode_sdki + ' ' + d.nama_diagnosa).toLowerCase().indexOf(q) !== -1;
+            });
+            if (!dets.length) return;
+            pHtml += '<div class="sak-subcat-label" style="color:#008080; margin-top:8px;">KATEGORI: ' + hlText(kat, qRaw) + '</div>';
+            dets.forEach(function (det) {
+              var chk = skSt.checked_ids.indexOf(det.id) !== -1;
+              var cust = skSt.custom_instr[det.id] || '';
+              pHtml +=
+                '<div style="padding:4px 0; border-bottom:1px dashed #f1f5f9;">' +
+                  '<label class="sak-check-row">' +
+                    '<input type="checkbox"' + (chk ? ' checked' : '') + ' onchange="window.toggleSikiDetail(' + sk.id_siki + ',' + det.id + ', this.checked)">' +
+                    '<span>' + hlText(det.item, qRaw) + '</span>' +
+                  '</label>' +
+                  (chk ? '<input type="text" class="form-control" style="margin:4px 0 2px 24px; width:calc(100% - 24px); font-size:12px;" placeholder="Catatan instruksi pelaksana (opsional, mis. jadwal/frekuensi)..." value="' + esc(cust) + '" oninput="window.setSikiInstr(' + sk.id_siki + ',' + det.id + ', this.value)">' : '') +
+                '</div>';
+            });
           });
-          if (!dets.length) return;
-          pHtml += '<div class="sak-subcat-label" style="color:#008080; margin-top:8px;">KATEGORI: ' + hlText(kat, qRaw) + '</div>';
-          dets.forEach(function (det) {
-            var chk = skSt.checked_ids.indexOf(det.id) !== -1;
-            var cust = skSt.custom_instr[det.id] || '';
-            pHtml +=
-              '<div style="padding:4px 0; border-bottom:1px dashed #f1f5f9;">' +
-                '<label class="sak-check-row">' +
-                  '<input type="checkbox"' + (chk ? ' checked' : '') + ' onchange="window.toggleSikiDetail(' + sk.id_siki + ',' + det.id + ', this.checked)">' +
-                  '<span>' + hlText(det.item, qRaw) + '</span>' +
-                '</label>' +
-                (chk ? '<input type="text" class="form-control" style="margin:4px 0 2px 24px; width:calc(100% - 24px); font-size:12px;" placeholder="Catatan instruksi pelaksana (opsional, mis. jadwal/frekuensi)..." value="' + esc(cust) + '" oninput="window.setSikiInstr(' + sk.id_siki + ',' + det.id + ', this.value)">' : '') +
-              '</div>';
-          });
-        });
+        }
         if (!pHtml) return '';
         return '<div style="border:1px solid #cbd5e1; border-radius:4px; padding:10px; margin-bottom:10px; background:#fcfcfd;">' +
-               '<div style="font-weight:700; color:#605ca8; margin-bottom:6px;"><i class="fa fa-medkit"></i> ' + hlText(sk.kode_pertemuan + ' — ' + sk.nama_intervensi, qRaw) + ' <span class="badge bg-purple">' + esc(sk.pertemuan) + '</span></div>' +
+               '<div style="font-weight:700; color:#605ca8; margin-bottom:6px;">&#10010; ' + hlText(sk.kode_pertemuan + ' — ' + sk.nama_intervensi, qRaw) + ' <span class="badge bg-purple">' + esc(sk.pertemuan) + '</span></div>' +
                pHtml + '</div>';
       }).join('');
 
@@ -1577,6 +1763,10 @@
   global.setSikiInstr = function (idSiki, detId, val) {
     if (siki_state[idSiki]) siki_state[idSiki].custom_instr[detId] = val;
   };
+  global.setSikiManualNote = function (idSiki, val) {
+    if (!siki_state[idSiki]) siki_state[idSiki] = { checked_ids: [], custom_instr: {}, manual_note: '' };
+    siki_state[idSiki].manual_note = val;
+  };
   global.filterSakPItems = function () {
     if (!(($('search_sak_p').value) || '').trim()) {
       manual_override_search.p = {};
@@ -1589,6 +1779,10 @@
     applySakThemeToModals(current_kategori_sak);
     renderSakPModalContent();
     $('modal_sak_p').classList.add('open');
+    var modalBdy = document.querySelector('#modal_sak_p .modal-bdy');
+    if (modalBdy) modalBdy.scrollTop = 0;
+    if ($('container_sak_p_content')) $('container_sak_p_content').scrollTop = 0;
+    if ($('container_sak_siki_content')) $('container_sak_siki_content').scrollTop = 0;
   };
 
   global.batalSakP = function () {
@@ -1599,15 +1793,68 @@
     $('modal_sak_p').classList.remove('open');
   };
 
-  global.clearSakP = function () {
-    slki_state = {};
-    siki_state = {};
+  function hideAndClearPlanDomOnly() {
     $('sak_p_result_container').style.display = 'none';
     $('sak_p_narrative').innerHTML = '';
     $('cppt_p').value = '';
     $('container_instruksi_editor').innerHTML = '<i class="text-muted">Pilih planning SAK untuk mengisi instruksi otomatis...</i>';
     $('cppt_intruksi').value = '';
+  }
+
+  global.clearSakP = function () {
+    slki_state = {};
+    siki_state = {};
+    hideAndClearPlanDomOnly();
   };
+
+  function syncPlanWithActiveDiagnoses(pruneState) {
+    var inf = computeInferredDiagnoses();
+    var allEntries = inf.prioritas.concat(inf.tambahan);
+    if (pruneState) {
+      var validSlki = {};
+      var validSiki = {};
+      allEntries.forEach(function (e) {
+        var d = e.diag;
+        if (d.slki) validSlki[String(d.slki.id_slki)] = true;
+        (d.siki || []).forEach(function (sk) {
+          validSiki[String(sk.id_siki)] = true;
+        });
+      });
+      Object.keys(slki_state).forEach(function (k) {
+        if (!validSlki[String(k)]) delete slki_state[k];
+      });
+      Object.keys(siki_state).forEach(function (k) {
+        if (!validSiki[String(k)]) delete siki_state[k];
+      });
+    }
+    var pBox = $('sak_p_result_container');
+    if (!allEntries.length) {
+      hideAndClearPlanDomOnly();
+    } else if (pBox && pBox.style.display !== 'none') {
+      renderSakPFromState(false);
+    }
+  }
+
+  function resetSakModalControls() {
+    ['s', 'o', 'p'].forEach(function (side) {
+      var inp = $('search_sak_' + side);
+      if (inp) inp.value = '';
+    });
+    filter_kat_s = 'ALL';
+    filter_kat_o = 'ALL';
+    ['modal_s_kat_filters', 'modal_o_kat_filters'].forEach(function (fltId) {
+      var grp = $(fltId);
+      if (!grp) return;
+      var btns = grp.querySelectorAll('button');
+      btns.forEach(function (b, idx) {
+        b.className = idx === 0 ? 'btn btn-xs btn-primary' : 'btn btn-xs btn-default';
+      });
+    });
+    collapsed_diag = { s: {}, o: {}, p: {} };
+    manual_override_search = { s: {}, o: {}, p: {} };
+    var firstPlanTab = document.querySelector('#tabPlanSAK li:first-child a');
+    if (firstPlanTab) global.switchPlanTab('slki', firstPlanTab);
+  }
 
   function getSikiKatClass(kat) {
     var k = String(kat || '').toLowerCase();
@@ -1699,6 +1946,36 @@
       var diagIntervCards = [];
       (d.siki || []).forEach(function (sk) {
         var skSt = getSikiState(sk);
+        var details = sk.details || [];
+        var mNote = (skSt.manual_note || '').trim();
+        if (!details.length) {
+          if (!mNote) return;
+          sikiLines.push('  Intervensi: ' + sk.kode_pertemuan + ' ' + sk.nama_intervensi);
+          sikiLines.push('  KATEGORI: Catatan Manual');
+          sikiLines.push('  * ' + mNote);
+          if (!hasDiagInstr) {
+            instrLines.push('DIAGNOSA: ' + d.kode_sdki + ' ' + d.nama_diagnosa);
+            hasDiagInstr = true;
+          }
+          instrLines.push('  INTERVENSI: ' + sk.kode_pertemuan + ' ' + sk.nama_intervensi);
+          instrLines.push('  [SIKI]');
+          instrLines.push('  KATEGORI: Catatan Manual');
+          instrLines.push('  - Catatan Instruksi Manual:');
+          instrLines.push('    ' + mNote);
+          diagIntervCards.push(
+            '<div class="plan-siki-interv">' +
+              '<div class="plan-siki-interv-hdr">' +
+                '<span class="badge bg-purple">' + esc(sk.kode_pertemuan) + '</span>' +
+                '<span>' + esc(sk.nama_intervensi) + '</span>' +
+              '</div>' +
+              '<div class="plan-siki-kat-wrap">' +
+                '<span class="plan-kat-pill kat-terapeutik">CATATAN MANUAL</span>' +
+                '<ul class="plan-siki-list"><li>' + esc(mNote) + '</li></ul>' +
+              '</div>' +
+            '</div>'
+          );
+          return;
+        }
         if (!skSt.checked_ids.length) return;
         sikiLines.push('  Intervensi: ' + sk.kode_pertemuan + ' ' + sk.nama_intervensi);
         if (!hasDiagInstr) {
@@ -1709,7 +1986,7 @@
         instrLines.push('  [SIKI]');
         var katHtmlArr = [];
         ['Observasi', 'Terapeutik', 'Edukasi', 'Kolaborasi'].forEach(function (kat) {
-          var picked = (sk.details || []).filter(function (det) {
+          var picked = details.filter(function (det) {
             return det.kategori === kat && skSt.checked_ids.indexOf(det.id) !== -1;
           });
           if (!picked.length) return;
@@ -1841,16 +2118,21 @@
   };
 
   global.onChangeLabPaketMode = function (val) {
-    $('lab_paket_wrap').style.display = (val === '1') ? 'block' : 'none';
-    $('lab_manual_wrap').style.display = (val === '0') ? 'block' : 'none';
+    if ($('lab_paket_wrap')) $('lab_paket_wrap').style.display = (val === '1') ? 'block' : 'none';
+    if ($('lab_manual_wrap')) $('lab_manual_wrap').style.display = (val === '0') ? 'block' : 'none';
   };
 
   global.applyPenunjangLab = function () {
-    var mode = $('pasien_lab_is_paket').value;
-    var kondisi = ($('lab_kondisi_klinis').value || '').trim();
+    var modeEl = $('pasien_lab_is_paket');
+    var ketEl = $('lab_kondisi_klinis');
+    if (!modeEl) return;
+    var mode = modeEl.value;
+    var kondisi = ketEl ? (ketEl.value || '').trim() : '';
+    var paketEl = $('pasien_lab_paket');
+    var manEl = $('pasien_lab_pelayanan_manual');
     var text = mode === '1'
-      ? '[Paket] ' + $('pasien_lab_paket').value
-      : '[Satuan] ' + Array.from($('pasien_lab_pelayanan_manual').selectedOptions).map(function (o) { return o.value; }).join(', ');
+      ? '[Paket] ' + (paketEl ? paketEl.value : '')
+      : '[Satuan] ' + (manEl ? Array.from(manEl.selectedOptions).map(function (o) { return o.value; }).join(', ') : '');
     if (kondisi) text += ' (Ket: ' + kondisi + ')';
     if (text) penunjang_draft.lab.push(text);
     renderPenunjangChips();
@@ -1858,15 +2140,20 @@
   };
 
   global.applyPenunjangResep = function () {
-    var ob = $('resep_obat_select').value;
-    var sg = ($('resep_signa').value || '2x1').trim();
+    var obEl = $('resep_obat_select');
+    var sgEl = $('resep_signa');
+    if (!obEl) return;
+    var ob = obEl.value;
+    var sg = ((sgEl ? sgEl.value : '') || '2x1').trim();
     if (ob) penunjang_draft.resep.push(ob + ' (' + sg + ')');
     renderPenunjangChips();
     closeModalById('modal_resep');
   };
 
   global.applyPenunjangSimple = function (key, inputId, modalId) {
-    var val = ($(inputId).value || '').trim();
+    var inp = $(inputId);
+    if (!inp) return;
+    var val = (inp.value || '').trim();
     if (val) {
       if (Array.isArray(penunjang_draft[key])) penunjang_draft[key].push(val);
       else penunjang_draft[key] = val;
@@ -1936,8 +2223,10 @@
     var box = $('uat_toast_container');
     if (!box || typeof document === 'undefined') return;
     var el = document.createElement('div');
-    el.className = 'uat-toast' + (type === 'info' ? ' is-info' : '');
-    el.innerHTML = '<span>&#10003; ' + esc(message) + '</span>' +
+    var cls = type === 'error' ? ' is-error' : (type === 'warn' ? ' is-warn' : (type === 'info' ? ' is-info' : ''));
+    var icon = type === 'error' ? '&#10006; ' : (type === 'warn' ? '&#9888; ' : (type === 'info' ? '&#8505; ' : '&#10003; '));
+    el.className = 'uat-toast' + cls;
+    el.innerHTML = '<span>' + icon + esc(message) + '</span>' +
                    '<button type="button" class="uat-toast-close" aria-label="Tutup">&times;</button>';
     var btn = el.querySelector('.uat-toast-close');
     if (btn) btn.onclick = function () { if (el.parentNode) el.parentNode.removeChild(el); };
@@ -1951,7 +2240,7 @@
     if (!payload) return { sHtml: '', oHtml: '', aHtml: '' };
     var ids = payload.selected_sdki_ids || [];
     var diags = global.SAK_MASTER_28 || [];
-    var katOrder = ['Mayor', 'Minor', 'Penyebab', 'Fisiologis', 'Psikologis', 'Situasional', 'Faktor Mekanis', 'Faktor Risiko', 'Kondisi Klinis Terkait'];
+    var katOrder = ['Mayor', 'Minor', 'Penyebab', 'Fisiologis', 'Psikologis', 'Situasional', 'Faktor Mekanis', 'Faktor Ekonomi', 'Faktor Lingkungan', 'Faktor Risiko', 'Kondisi Klinis Terkait'];
 
     var buildSideHtml = function (sideUpper, freeText) {
       var blocks = [];
@@ -1983,9 +2272,7 @@
         var rowsHtml = katKeys.map(function (k) {
           return '<div class="hist-sak-kat-row">' +
                    '<span class="badge ' + getSdkiKatBadgeClass(k) + ' hist-sak-kat-badge">' + esc(k) + '</span>' +
-                   '<span class="hist-sak-kat-items ' + getSdkiKatTextClass(k) + '">' +
-                     byKat[k].map(function (it) { return esc(it.item); }).join(', ') +
-                   '</span>' +
+                   renderNumberedChecklistHtml(byKat[k], getSdkiKatTextClass(k)) +
                  '</div>';
         }).join('');
         blocks.push(
@@ -2000,7 +2287,7 @@
         blocks.push(
           '<div class="hist-sak-group">' +
             '<div class="hist-sak-diag-hdr" style="color:#0f766e;"><span class="badge bg-teal" style="font-size:10px;">Bebas</span><span>Lain-lain (Narasi)</span></div>' +
-            '<ul class="hist-sak-ul">' + freeLines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' +
+            renderNumberedChecklistHtml(freeLines, '') +
           '</div>'
         );
       }
@@ -2012,9 +2299,9 @@
     var renderACard = function (entry, isPri) {
       var d = entry.diag;
       var extra = [];
-      if (entry.causes.length) extra.push('b.d.: ' + entry.causes.map(function (c) { return c.item; }).join(', '));
-      if (entry.faktorRisiko.length) extra.push('Faktor Risiko: ' + entry.faktorRisiko.map(function (c) { return c.item; }).join(', '));
-      if (entry.kondisi.length) extra.push('Kondisi Klinis: ' + entry.kondisi.map(function (c) { return c.item; }).join(', '));
+      if (entry.causes.length) extra.push('b.d.: ' + entry.causes.map(function (c, i) { return '[' + (i + 1) + '] ' + c.item; }).join(', '));
+      if (entry.faktorRisiko.length) extra.push('Faktor Risiko: ' + entry.faktorRisiko.map(function (c, i) { return '[' + (i + 1) + '] ' + c.item; }).join(', '));
+      if (entry.kondisi.length) extra.push('Kondisi Klinis: ' + entry.kondisi.map(function (c, i) { return '[' + (i + 1) + '] ' + c.item; }).join(', '));
       var katTag = '<span class="badge ' + (d.kategori_sak === 'JIWA' ? 'bg-blue' : 'bg-yellow') + '" style="font-size:10px; margin-right:4px;">' + esc(d.kategori_sak) + '</span>';
       return '<div class="hist-a-card' + (isPri ? '' : ' is-tambahan') + '">' +
                '<div>' + katTag + '<span class="badge ' + (isPri ? 'bg-green' : 'bg-pink') + '">' +
@@ -2029,8 +2316,19 @@
         inf.prioritas.map(function (e) { return renderACard(e, true); }).join(''));
     }
     if (inf.tambahan.length) {
-      aParts.push('<div class="hist-a-sec-title">Diagnosa Tambahan (&lt; 80%):</div>' +
-        inf.tambahan.map(function (e) { return renderACard(e, false); }).join(''));
+      aParts.push(
+        '<details class="hist-tambahan-collapse">' +
+          '<summary class="hist-tambahan-summary">' +
+            '<span class="hist-tambahan-arrow">&#9654;</span>' +
+            '<span>Diagnosa Tambahan (&lt; 80%)</span>' +
+            '<span class="badge bg-pink" style="font-size:10px;">' + inf.tambahan.length + ' diagnosa</span>' +
+            '<small style="font-weight:500; color:#9d174d;">(Klik untuk tampilkan)</small>' +
+          '</summary>' +
+          '<div class="hist-tambahan-body">' +
+            inf.tambahan.map(function (e) { return renderACard(e, false); }).join('') +
+          '</div>' +
+        '</details>'
+      );
     }
     var icdStr = (cppt && cppt.diagnosa)
       ? cppt.diagnosa
@@ -2111,7 +2409,7 @@
           return;
         }
         if (/^\s*\*\s+/.test(lbl)) {
-          var lblTitle = esc(lbl.replace(/^\s*\*\s+/, '').replace(/:$/, '').trim());
+          var lblTitle = lbl.replace(/^\s*\*\s+/, '').replace(/:$/, '').trim();
           var isAwalVal = /^Awal\s*(?:\(\d+-[^)]+\)|\d+)/i.test(val);
           var isTargetVal = /^Target\s*(?:\(\d+-[^)]+\)|\d+)/i.test(val) || /^\d+\./.test(val);
           if (isAwalVal && val.indexOf('-&gt;') !== -1) {
@@ -2188,6 +2486,39 @@
     return out.join('');
   }
 
+  function stripTambahanFromPlainA(text) {
+    if (!text) return '-';
+    var lines = String(text).split('\n');
+    var kept = [];
+    var skipIndented = false;
+    lines.forEach(function (line) {
+      var trimmed = line.trim();
+      if (/^Diagnosa Tambahan/i.test(trimmed)) {
+        skipIndented = true;
+        return;
+      }
+      if (/\[Diagnosis tambahan/i.test(trimmed)) {
+        skipIndented = true;
+        return;
+      }
+      var pctMatch = trimmed.match(/^(?:-|\d+\.)\s*(?:D\.\d{4}|.*)\((\d+(?:\.\d+)?)%\)/);
+      if (pctMatch && Number(pctMatch[1]) < 80) {
+        skipIndented = true;
+        return;
+      }
+      if (skipIndented) {
+        if (/^\s+/.test(line) && !/^(?:-|\d+\.|Diagnosa)/i.test(trimmed)) {
+          return;
+        }
+        skipIndented = false;
+      }
+      kept.push(line);
+    });
+    var res = kept.join('\n').trim();
+    return res || '-';
+  }
+  global.stripTambahanFromPlainA = stripTambahanFromPlainA;
+
   function renderPrintCpptSheet(scope) {
     var sheetEl = $('cppt_print_sheet');
     if (!sheetEl) return;
@@ -2228,7 +2559,9 @@
         var isPr = cppt.ref === 'pr';
         var useSent = isPr && (cppt.sak_payload || cppt.kalimat_soap);
         var sent = useSent
-          ? (cppt.sak_payload ? buildSakSentencesFromPayload(cppt.sak_payload, cppt) : cppt.kalimat_soap)
+          ? (cppt.sak_payload
+              ? buildSakSentencesFromPayload(cppt.sak_payload, cppt, { excludeTambahan: true })
+              : cppt.kalimat_soap)
           : null;
 
         var soapHtml = useSent
@@ -2238,7 +2571,7 @@
             '<div class="print-soap-row"><b>P:</b> ' + (sent.pHtml ? formatKalimatParagraphsHtml(sent.pHtml, true) : formatKalimatParagraphsHtml(sent.p)) + '</div>'
           : '<div class="print-soap-row"><b>S:</b> ' + format_cppt_text(cppt.s) + '</div>' +
             '<div class="print-soap-row"><b>O:</b> ' + format_cppt_text(cppt.o) + '</div>' +
-            '<div class="print-soap-row"><b>A:</b> ' + format_cppt_text(cppt.a) + (cppt.diagnosa ? '<div><b>' + esc(cppt.diagnosa) + '</b></div>' : '') + '</div>' +
+            '<div class="print-soap-row"><b>A:</b> ' + format_cppt_text(stripTambahanFromPlainA(cppt.a)) + (cppt.diagnosa ? '<div><b>' + esc(cppt.diagnosa) + '</b></div>' : '') + '</div>' +
             '<div class="print-soap-row"><b>P:</b> ' + format_cppt_text(cppt.p) + '</div>';
 
         var extrasPrint = [];
@@ -2247,6 +2580,8 @@
         if (cppt.lab) extrasPrint.push('<div class="print-soap-row"><b>Req Lab:</b> ' + esc(cppt.lab) + '</div>');
         if (cppt.radiologi) extrasPrint.push('<div class="print-soap-row"><b>Req Radiologi:</b> ' + esc(cppt.radiologi) + '</div>');
         if (cppt.fisioterapi) extrasPrint.push('<div class="print-soap-row"><b>Req Fisioterapi:</b> ' + esc(cppt.fisioterapi) + '</div>');
+        if (cppt.poli_lain) extrasPrint.push('<div class="print-soap-row"><b>Req Poli Lain:</b> ' + esc(cppt.poli_lain) + '</div>');
+        if (cppt.reqranap) extrasPrint.push('<div class="print-soap-row"><b>Req Ranap:</b> ' + esc(cppt.reqranap) + '</div>');
         if (cppt.evaluasi) extrasPrint.push('<div class="print-soap-row"><b>Evaluasi:</b> ' + esc(cppt.evaluasi) + '</div>');
         if (cppt.penilaian) extrasPrint.push('<div class="print-soap-row"><b>Penilaian:</b> ' + esc(cppt.penilaian) + '</div>');
 
@@ -2380,13 +2715,13 @@
       var dpjpStrip = '';
       if (isPr) {
         if (isVerifLocked) {
-          dpjpStrip = '<div class="dpjp-strip-verified"><i class="fa fa-check-circle"></i> <b>Telah Diverifikasi DPJP:</b> ' + esc(cppt.nama_dpjp_verif || pt.nama_dokter) + ' (' + esc(formatTglIndo(cppt.verified_at)) + ')</div>' +
+          dpjpStrip = '<div class="dpjp-strip-verified">&#10004; <b>Telah Diverifikasi DPJP:</b> ' + esc(cppt.nama_dpjp_verif || pt.nama_dokter) + ' (' + esc(formatTglIndo(cppt.verified_at)) + ')</div>' +
                       (cppt.feedback_dpjp ? '<div class="dpjp-strip-feedback"><b>Catatan Arahan DPJP:</b> ' + esc(cppt.feedback_dpjp) + '</div>' : '');
         } else if (isPendingRev) {
           dpjpStrip = '<div class="dpjp-strip-revisi"><b>Perlu Revisi Asuhan</b> (Diminta ' + esc(cppt.nama_dpjp_feedback || pt.nama_dokter) + ')<br><b>Arahan:</b> ' + esc(cppt.feedback_dpjp) + '</div>';
         } else {
           dpjpStrip = '<div class="dpjp-strip-waiting">' +
-                        '<span><i class="fa fa-clock-o"></i> Menunggu Telaah DPJP (1x24 Jam)</span>' +
+                        '<span>&#9201; Menunggu Telaah DPJP (1x24 Jam)</span>' +
                         '<div class="btn-group">' +
                           '<button type="button" class="btn btn-xs btn-warning" onclick="window.simRevisiDpjp(' + cppt.id_soap_dr + ')">Simulasi Minta Revisi</button>' +
                           '<button type="button" class="btn btn-xs btn-success" onclick="window.simVerifDpjp(' + cppt.id_soap_dr + ')">Simulasi Verifikasi DPJP</button>' +
@@ -2400,9 +2735,9 @@
         actionList.push('<button type="button" class="btn btn-xs btn-info" onclick="window.lanjutkanCpptShift(' + cppt.id_soap_dr + ')" title="Salin S/O/SLKI/SIKI catatan ini ke form CPPT baru untuk shift/evaluasi lanjutan">&#8635; Lanjutkan Shift</button>');
       }
       if (isPr && isOwner && !isVerifLocked) {
-        actionList.push('<button type="button" class="btn btn-xs btn-success" onclick="window.editCppt(' + cppt.id_soap_dr + ')"><i class="fa fa-edit"></i> ' + (isPendingRev ? 'Perbaiki Revisi DPJP' : 'Edit') + '</button>');
+        actionList.push('<button type="button" class="btn btn-xs btn-success" onclick="window.editCppt(' + cppt.id_soap_dr + ')">&#9998; ' + (isPendingRev ? 'Perbaiki Revisi DPJP' : 'Edit') + '</button>');
         if (!isPendingRev) {
-          actionList.push('<button type="button" class="btn btn-xs btn-danger" onclick="window.hapusCppt(' + cppt.id_soap_dr + ')"><i class="fa fa-trash"></i> Hapus</button>');
+          actionList.push('<button type="button" class="btn btn-xs btn-danger" onclick="window.hapusCppt(' + cppt.id_soap_dr + ')">&#128465; Hapus</button>');
         }
       }
       var actionBtns = actionList.length ? ('<div class="cppt-actions">' + actionList.join('') + '</div>') : '';
@@ -2414,8 +2749,25 @@
       var oBody = useKalimatHistory
         ? (sentHist.oHtml ? formatKalimatParagraphsHtml(sentHist.oHtml, true) : formatKalimatParagraphsHtml(sentHist.o))
         : ((ptHtml && ptHtml.oHtml) || format_cppt_text(cppt.o));
+      var aKalimatBody = '';
+      if (useKalimatHistory) {
+        if (sentHist.aTamHtml && sentHist.tamCount > 0) {
+          aKalimatBody = formatKalimatParagraphsHtml(sentHist.aPriHtml || '-', true) +
+            '<details class="hist-tambahan-collapse">' +
+              '<summary class="hist-tambahan-summary">' +
+                '<span class="hist-tambahan-arrow">&#9654;</span>' +
+                '<span>Diagnosa Tambahan (&lt; 80%)</span>' +
+                '<span class="badge bg-pink" style="font-size:10px;">' + sentHist.tamCount + ' diagnosa</span>' +
+                '<small style="font-weight:500; color:#9d174d;">(Klik untuk tampilkan)</small>' +
+              '</summary>' +
+              '<div class="hist-tambahan-body">' + formatKalimatParagraphsHtml(sentHist.aTamHtml, true) + '</div>' +
+            '</details>';
+        } else {
+          aKalimatBody = sentHist.aHtml ? formatKalimatParagraphsHtml(sentHist.aHtml, true) : formatKalimatParagraphsHtml(sentHist.a);
+        }
+      }
       var aBody = useKalimatHistory
-        ? (sentHist.aHtml ? formatKalimatParagraphsHtml(sentHist.aHtml, true) : formatKalimatParagraphsHtml(sentHist.a))
+        ? aKalimatBody
         : ((ptHtml && ptHtml.aHtml) || (format_cppt_text(cppt.a) + (cppt.diagnosa ? '<div style="margin-top:3px;"><b>' + esc(cppt.diagnosa) + '</b></div>' : '')));
       var pBody = useKalimatHistory ? (sentHist.pHtml ? formatKalimatParagraphsHtml(sentHist.pHtml, true) : formatKalimatParagraphsHtml(sentHist.p)) : format_cppt_text(cppt.p);
       var instrBody = useKalimatHistory
@@ -2463,10 +2815,34 @@
     var sText = ($('cppt_s').value || '').trim();
     var oText = ($('cppt_o').value || '').trim();
     var aText = ($('cppt_a').value || '').trim();
-    var pText = ($('cppt_p').value || '').trim();
 
     if (!sText && !oText) {
       alert('Pilih minimal data (S) Subjective atau (O) Objective SAK sebelum menyimpan CPPT.');
+      return;
+    }
+
+    syncPlanWithActiveDiagnoses(true);
+    var pText = ($('cppt_p').value || '').trim();
+    var infCheck = computeInferredDiagnoses();
+    var hasDiag = infCheck.prioritas.length > 0 || infCheck.tambahan.length > 0;
+    if (!pText) {
+      var warnMsg = hasDiag
+        ? 'Diagnosis SAK sudah terbentuk. Buka modal (P) Plan (SLKI & SIKI) lalu klik Simpan/Terapkan sebelum menyimpan CPPT.'
+        : 'Rencana (P) Plan belum boleh kosong. Lengkapi (P) Plan sebelum menyimpan CPPT.';
+      showUatToast(warnMsg, 'error');
+      alert(warnMsg);
+      if (hasDiag && typeof global.openSakPModal === 'function') global.openSakPModal();
+      return;
+    }
+    if (infCheck.prioritas.length === 0 && infCheck.tambahan.length > 0) {
+      showUatToast('Catatan: Gejala Mayor < 80% — diagnosis masuk kelompok Pengamatan Tambahan.', 'warn');
+    }
+
+    var isEditMode = (save_method_cppt === 'edit' && editing_cppt_id);
+    var confirmActionText = isEditMode
+      ? 'Konfirmasi Ubah Data CPPT:\nSimpan perubahan pada catatan CPPT #' + editing_cppt_id + '?'
+      : 'Konfirmasi Simpan Data CPPT:\nSimpan catatan CPPT Perawat baru untuk ' + (pt.nama_pasien || 'pasien ini') + '?';
+    if (typeof global.confirm === 'function' && !global.confirm(confirmActionText)) {
       return;
     }
 
@@ -2501,7 +2877,6 @@
     };
     record.kalimat_soap = buildSakSentencesFromPayload(record.sak_payload, record);
 
-    var isEditMode = (save_method_cppt === 'edit' && editing_cppt_id);
     var savedRec = null;
     if (isEditMode) {
       savedRec = global.UatCpptAdapter.updateCppt(currentReg, editing_cppt_id, record);
@@ -2556,7 +2931,7 @@
     save_method_cppt = 'add';
     editing_cppt_id = null;
     active_carry_from_id = rec.id_soap_dr;
-    $('title_forms_cppt').innerHTML = 'Lanjutkan Shift dari CPPT #' + rec.id_soap_dr + ' (Catatan Baru)';
+    $('title_forms_cppt').innerHTML = 'Lanjutkan Shift dari CPPT #' + esc(rec.id_soap_dr) + ' (Catatan Baru)';
     $('textSimpanButton_cppt').textContent = 'Simpan CPPT Baru';
     $('btn_batal_edit_cppt').style.display = 'none';
     $('cppt_tgl_perawatan').value = formatDatetimeLocalNow();
@@ -2609,7 +2984,7 @@
     updateCarryBanner(null);
     save_method_cppt = 'edit';
     editing_cppt_id = idSoapDr;
-    $('title_forms_cppt').innerHTML = '<i class="fa fa-edit"></i> Mode Edit CPPT #' + idSoapDr;
+    $('title_forms_cppt').innerHTML = '&#9998; Mode Edit CPPT #' + idSoapDr;
     $('textSimpanButton_cppt').textContent = 'Update CPPT';
     $('btn_batal_edit_cppt').style.display = 'inline-flex';
     $('cppt_tgl_perawatan').value = localInputFromSql(rec.tgl_perawatan);
@@ -2654,7 +3029,7 @@
   };
 
   global.hapusCppt = function (idSoapDr) {
-    if (!confirm('Hapus catatan CPPT #' + idSoapDr + ' dari simulasi ini?')) return;
+    if (!confirm('Konfirmasi Hapus: Hapus permanen catatan CPPT #' + idSoapDr + '? Data yang dihapus tidak dapat dikembalikan.')) return;
     global.UatCpptAdapter.deleteCppt(currentReg, idSoapDr);
     load_cppt();
   };
@@ -2698,6 +3073,7 @@
     clearSakP();
     renderPenunjangChips();
     if (!keepSakSwitch) {
+      resetSakModalControls();
       has_confirmed_cross_sak = false;
       unit_default_kategori_sak = resolveDefaultSakByRuangan(global.UatCpptAdapter.getPatientByReg(currentReg));
       global.switchKategoriSak(unit_default_kategori_sak, true);
@@ -2740,33 +3116,38 @@
             score -= 20;
             findings.push({ lvl: 'WARN', title: 'Gejala Mayor < 80% (' + d.kode_sdki + ': ' + e.pct + '%)', why: 'Diagnosis Aktual mensyaratkan >=80% tanda mayor agar menjadi Diagnosis Prioritas.', fix: 'Lengkapi temuan Mayor S/O atau jadikan hanya pengamatan tambahan.', cite: cite('PPNI_SDKI_2017') });
           }
-          if (e.causes.length === 0) {
+          var hasCauseMaster = (d.sdki_detail || []).some(function (x) {
+            return ['Penyebab', 'Fisiologis', 'Psikologis', 'Situasional', 'Faktor Mekanis', 'Faktor Ekonomi', 'Faktor Lingkungan'].indexOf(x.kategori) !== -1;
+          });
+          if (hasCauseMaster && e.causes.length === 0) {
             score -= 15;
             findings.push({ lvl: 'WARN', title: 'Penyebab (b.d.) Belum Dipilih (' + d.kode_sdki + ')', why: 'Diagnosis Aktual membutuhkan etiologi pada rumus PES.', fix: 'Pilih Penyebab di modal (S) dengan filter "Penyebab / Faktor Risiko".', cite: cite('PPNI_SDKI_2017') });
           }
         }
         if (d.slki) {
-          var slkiSt = getSlkiState(d.slki);
-          (d.slki.indikator || []).forEach(function (ind) {
-            var sc = getIndScoreObj(slkiSt, ind.id);
-            if (sc.awal && sc.target && sc.target < sc.awal) {
-              score -= 10;
-              findings.push({
-                lvl: 'WARN',
-                title: 'Target SLKI Lebih Rendah dari Skor Awal (' + d.kode_sdki + ' — ' + ind.indikator + ')',
-                why: 'Skor Target (' + sc.target + ') lebih rendah daripada Skor Awal (' + sc.awal + '), padahal angka 5 pada SLKI selalu bermakna kondisi membaik/optimal.',
-                fix: 'Pastikan Skor Target >= Skor Awal (umumnya 5) agar arah evaluasi asuhan konsisten.',
-                cite: cite('PPNI_SLKI_2019')
-              });
-            }
-          });
-        }
-        var instr = $('cppt_intruksi').value || '';
-        if (/\bkaji\b/i.test(instr)) {
-          score -= 5;
-          findings.push({ lvl: 'WARN', title: 'Terdeteksi Kata "Kaji" pada Instruksi SIKI', why: 'SIKI menganjurkan kata kerja operasional terukur (Identifikasi, Monitor, Observasi).', fix: 'Ubah kata "kaji" menjadi "Monitor" atau "Identifikasi".', cite: cite('PPNI_SIKI_2018') });
+          var slkiSt = slki_state[d.slki.id_slki] || slki_state[String(d.slki.id_slki)] || null;
+          if (slkiSt) {
+            (d.slki.indikator || []).forEach(function (ind) {
+              var sc = getIndScoreObj(slkiSt, ind.id);
+              if (sc.awal && sc.target && sc.target < sc.awal) {
+                score -= 10;
+                findings.push({
+                  lvl: 'WARN',
+                  title: 'Target SLKI Lebih Rendah dari Skor Awal (' + d.kode_sdki + ' — ' + ind.indikator + ')',
+                  why: 'Skor Target (' + sc.target + ') lebih rendah daripada Skor Awal (' + sc.awal + '), padahal angka 5 pada SLKI selalu bermakna kondisi membaik/optimal.',
+                  fix: 'Pastikan Skor Target >= Skor Awal (umumnya 5) agar arah evaluasi asuhan konsisten.',
+                  cite: cite('PPNI_SLKI_2019')
+                });
+              }
+            });
+          }
         }
       });
+      var instr = $('cppt_intruksi').value || '';
+      if (/\bkaji\b/i.test(instr)) {
+        score -= 5;
+        findings.push({ lvl: 'WARN', title: 'Terdeteksi Kata "Kaji" pada Instruksi SIKI', why: 'SIKI menganjurkan kata kerja operasional terukur (Identifikasi, Monitor, Observasi).', fix: 'Ubah kata "kaji" menjadi "Monitor" atau "Identifikasi".', cite: cite('PPNI_SIKI_2018') });
+      }
     }
     score = Math.max(0, score);
     if (!findings.length) {
@@ -2805,8 +3186,29 @@
 
   global.copyUatNotesMarkdown = function () {
     var notes = global.UatCpptAdapter.listUatNotes();
-    var md = notes.map(function (n) { return '- [' + n.ts + '] (' + n.category + ') ' + n.text; }).join('\n');
-    navigator.clipboard.writeText(md || 'Tidak ada catatan').then(function () { alert('Catatan UAT disalin!'); });
+    var md = notes.map(function (n) { return '- [' + n.ts + '] (' + n.category + ') ' + n.text; }).join('\n') || 'Tidak ada catatan';
+    var fallbackCopy = function () {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = md;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        showUatToast(ok ? 'Catatan UAT disalin ke clipboard!' : 'Gagal menyalin otomatis; silakan salin manual dari daftar catatan.', ok ? 'success' : 'error');
+      } catch (e) {
+        showUatToast('Clipboard diblokir browser; silakan salin catatan secara manual.', 'error');
+      }
+    };
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(md).then(function () {
+        showUatToast('Catatan UAT disalin ke clipboard!', 'success');
+      }).catch(fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
   };
 
   global.resetUatDemoData = function () {
@@ -2822,6 +3224,10 @@
 
   // Boot
   document.addEventListener('DOMContentLoaded', function () {
+    var fEnd = $('filter_tgl_selesai');
+    if (fEnd) {
+      fEnd.value = Math.max(new Date().getFullYear() + 1, 2027) + '-12-31';
+    }
     var initPt = global.UatCpptAdapter.getPatientByReg(currentReg);
     unit_default_kategori_sak = resolveDefaultSakByRuangan(initPt);
     has_confirmed_cross_sak = false;

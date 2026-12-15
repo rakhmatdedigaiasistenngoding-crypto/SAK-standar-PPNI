@@ -574,6 +574,11 @@
             $mount.show();
             window.SimrsUatEvaluationForm.renderPage($mount, {
                 homeNav: 'module_dashboard',
+                onExit: function () {
+                    state.activeRoute = { page: 'module_dashboard', nav: 'module_dashboard', label: '' };
+                    renderAll();
+                    $('html, body, .wrapper').scrollTop(0);
+                },
                 kategoriFokusOptions: [
                     'Keseluruhan Modul ' + MODULE_TITLE,
                     'Tampilan Pasien & Menu Unit',
@@ -826,16 +831,35 @@
         });
 
         $('#btnBackToTop').on('click', function () {
-            $('html, body').animate({ scrollTop: 0 }, 250);
+            if ((window.scrollY || window.pageYOffset || 0) > 0 && typeof window.scrollTo === 'function') {
+                try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+            }
+            var $scrollTargets = $('body, html, .wrapper, .content-wrapper').filter(function () {
+                return ($(this).scrollTop() || 0) > 0;
+            });
+            if ($scrollTargets.length) $scrollTargets.animate({ scrollTop: 0 }, 250);
         });
 
-        $(window).on('scroll', function () {
-            if ($(this).scrollTop() > 220) {
+        function _toggleCpptBackToTop() {
+            var topPos = Math.max(
+                window.scrollY || window.pageYOffset || 0,
+                $(window).scrollTop() || 0,
+                document.documentElement.scrollTop || 0,
+                document.body.scrollTop || 0,
+                $('.wrapper').scrollTop() || 0,
+                $('.content-wrapper').scrollTop() || 0
+            );
+            if (topPos > 160) {
                 $('#btnBackToTop').css('display', 'flex');
             } else {
                 $('#btnBackToTop').hide();
             }
-        });
+        }
+        window.addEventListener('scroll', _toggleCpptBackToTop, { passive: true });
+        document.addEventListener('scroll', _toggleCpptBackToTop, { capture: true, passive: true });
+        $(document.body).on('scroll', _toggleCpptBackToTop);
+        $('.wrapper').on('scroll', _toggleCpptBackToTop);
+        _toggleCpptBackToTop();
 
         window.addEventListener('pagehide', function () {
             if (state.checklistDebounceTimer) {

@@ -24,18 +24,25 @@
             <div style="font-size:12px; color:#cbd5e1;">SIMRS Jasmine RSJD Provinsi Lampung &bull; Keperawatan / Rawat Inap &amp; Poliklinik</div>
         </div>
         <div class="demo-gate-body">
-            <div class="demo-security-note">
-                <strong><i class="fa fa-lock"></i> Lingkungan UAT Terproteksi (0% PII):</strong>
-                Dataset terenkripsi <code>AES-256-GCM</code> &amp; nama pasien/petugas disamarkan. Sesi diawasi melalui Portal UAT SIMRS.
+            <div class="demo-security-note" id="gateSecurityNote">
+                <strong><i class="fa fa-info-circle text-primary"></i> Panduan Masuk UAT CPPT Perawat (Data Simulasi):</strong>
+                Data pasien &amp; petugas di sini adalah data contoh (bukan data pasien asli).<br>
+                <strong>Langkah 1:</strong> Masukkan <strong>Kode Uji Sesi</strong> yang dibagikan oleh <strong>Tim IT</strong> melalui pesan WhatsApp, lalu klik <strong>Buka Sesi UAT</strong>.
+                <div style="margin-top:4px; font-size:11.5px; color:#475569;">Setelah kode benar, Anda akan mengisi <strong>Nama &amp; Unit Kerja</strong> lalu bebas memilih/mengganti akun simulasi Perawat atau Dokter sebelum mengisi <strong>Evaluasi UAT</strong>.</div>
             </div>
 
             <div id="gateErrBox" class="alert alert-danger" style="display:none; font-size:12.5px; padding:9px 12px;"></div>
 
             <div id="gateKodeWrap">
                 <div class="form-group">
-                    <label for="gateKodeInput"><i class="fa fa-key"></i> Kode Uji Sesi</label>
-                    <input type="text" id="gateKodeInput" class="form-control" placeholder="Contoh: CPPT-YYMMDD-XXXX" autocomplete="off" style="text-transform:uppercase; font-weight:bold;">
-                    <p class="help-block" style="font-size:11.5px;">Kode Uji diberikan oleh Admin UAT untuk membuka sesi aktif.</p>
+                    <label for="gateKodeInput"><i class="fa fa-key"></i> Kode Uji Sesi (dari WhatsApp Tim IT)</label>
+                    <div class="input-group">
+                        <input type="password" id="gateKodeInput" class="form-control" placeholder="Contoh: CPP161226-XXXX" autocomplete="off" style="text-transform:uppercase; font-weight:bold;">
+                        <span class="input-group-btn">
+                            <button type="button" id="btnGateToggleKode" class="btn btn-default" title="Tampilkan/Sembunyikan Kode Uji"><i class="fa fa-eye"></i></button>
+                        </span>
+                    </div>
+                    <p class="help-block" style="font-size:11.5px;">Masukkan kode 14 karakter yang dikirim Tim IT lewat pesan WA untuk membuka sesi pengujian.</p>
                 </div>
                 <button type="button" id="btnUnlock" class="btn btn-primary btn-block" style="font-weight:bold;">
                     <i class="fa fa-unlock-alt"></i> Buka Sesi UAT
@@ -44,11 +51,26 @@
 
             <div id="loginAccountWrap" style="display:none; margin-top:10px;">
                 <div class="alert alert-success" style="padding:9px 12px; font-size:12.5px; margin-bottom:12px;">
-                    <i class="fa fa-check-circle"></i> <strong>Kode Uji Berhasil Diverifikasi!</strong> (<span id="unlockedSessionBadge">Standar</span>)
-                    <div style="margin-top:4px;">Langkah berikutnya: pilih <strong>Akun Uji / Profesi SIMRS</strong> di bawah ini, lalu klik tombol <strong>Masuk ke Simulasi CPPT + SAK 3S</strong> untuk masuk ke halaman UAT.</div>
+                    <i class="fa fa-check-circle"></i> <strong>Kode Uji Berhasil Diverifikasi!</strong> (<span id="unlockedSessionBadge">Aktif</span>)
+                    <div style="margin-top:4px; line-height:1.45;">
+                        <strong>Langkah berikutnya:</strong><br>
+                        1. Isi <strong>Nama Anda</strong> (boleh asli/lengkap/panggilan/inisial) &amp; <strong>Unit / Ruangan Kerja</strong> agar Evaluasi UAT jelas berasal dari unit mana.<br>
+                        2. Pilih <strong>Akun / Profesi SIMRS Simulasi</strong> di bawah (bebas pilih &amp; bisa ganti-ganti lewat tombol <em>Ganti Akun</em> saat uji coba).<br>
+                        3. Klik <strong>Masuk ke Simulasi CPPT + SAK 3S</strong>, coba fitur, lalu klik <strong>Evaluasi UAT</strong> di pita paling atas.
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-6 form-group">
+                        <label for="inpTesterName"><i class="fa fa-user"></i> Nama Anda <span class="text-danger">*</span></label>
+                        <input type="text" id="inpTesterName" class="form-control" maxlength="120" placeholder="Asli / lengkap / panggilan / inisial" autocomplete="off">
+                    </div>
+                    <div class="col-sm-6 form-group">
+                        <label for="inpTesterUnit"><i class="fa fa-hospital-o"></i> Unit / Ruangan Kerja <span class="text-danger">*</span></label>
+                        <input type="text" id="inpTesterUnit" class="form-control" maxlength="150" placeholder="Mis. R. Kutilang / Poliklinik / IGD" autocomplete="off">
+                    </div>
                 </div>
                 <div class="form-group">
-                    <label for="selAccount"><i class="fa fa-user-circle"></i> Pilih Akun Uji / Profesi SIMRS</label>
+                    <label for="selAccount"><i class="fa fa-user-circle"></i> Pilih Akun / Profesi SIMRS Simulasi <small class="text-muted">(bebas pilih &amp; bisa ganti-ganti)</small></label>
                     <select id="selAccount" class="form-control"></select>
                 </div>
                 <div id="loginRoleInfo" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:10px; font-size:12px; margin-bottom:14px;"></div>
@@ -495,15 +517,15 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<script src="assets/feedback-config.js?v=34d1911b2a"></script>
-<script src="assets/uat-crypto-client.js?v=9aadbc2ed2"></script>
-<script src="assets/uat-accounts-engine.js?v=2026121518"></script>
-<script src="assets/uat-print-helpers.js?v=0e5ff43690"></script>
-<script src="assets/uat-evaluation-form.js?v=2026121515"></script>
-<script src="assets/uat-feedback-widget.js?v=9782f5cee1"></script>
+<script src="assets/feedback-config.js?v=2026121601"></script>
+<script src="assets/uat-crypto-client.js?v=2026121601"></script>
+<script src="assets/uat-accounts-engine.js?v=2026121601"></script>
+<script src="assets/uat-print-helpers.js?v=2026121601"></script>
+<script src="assets/uat-evaluation-form.js?v=2026121601"></script>
+<script src="assets/uat-feedback-widget.js?v=2026121601"></script>
 <script src="sak_master_28.js?v=7fbcd3f2a4"></script>
 <script src="uat_adapter.js?v=20261215_1620"></script>
 <script src="app.js?v=20261215_1620"></script>
-<script src="assets/cppt-perawat-uat-app.js?v=2026121518"></script>
+<script src="assets/cppt-perawat-uat-app.js?v=2026121601"></script>
 </body>
 </html>

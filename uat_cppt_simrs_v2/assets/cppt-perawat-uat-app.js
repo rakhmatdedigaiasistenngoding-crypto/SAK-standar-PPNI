@@ -83,6 +83,8 @@
         activeKodeUji: '',
         activeSessionId: '',
         sessionTitle: MODULE_TITLE,
+        testerName: '',
+        testerUnit: '',
         activeRoute: { page: 'module_dashboard', nav: 'module_dashboard', label: MODULE_TITLE },
         payload: null,
         baseAccounts: [],
@@ -331,6 +333,8 @@
             session_id: String(state.activeSessionId || 'local-session'),
             acct_key: acct ? String(acct.acct_key || '') : '',
             display_label_uat: acct ? String(acct.display_label_uat || acct.display_name || acct.initials_label || acct.acct_key || '') : '',
+            tester_name: String(ex.tester_name || state.testerName || ''),
+            tester_unit: String(ex.tester_unit || state.testerUnit || ''),
             role_name: roleObj ? String(roleObj.nama_role || '') : '',
             layout_mode: window.SimrsUatAccountsEngine ? window.SimrsUatAccountsEngine.getEffectiveLayoutMode() : 'sidebar',
             event_type: eventType,
@@ -450,12 +454,18 @@
                 },
                 onPickAccount: function (acctKey) {
                     window.SimrsUatAccountsEngine.selectAccount(acctKey);
+                    var fbCfg = getFbCfg();
+                    if (window.SimrsUatClient && typeof window.SimrsUatClient.flushUatCloudOutbox === 'function' && fbCfg.cloudApiUrl) {
+                        window.SimrsUatClient.flushUatCloudOutbox(fbCfg.cloudApiUrl, getActiveIngestToken(), state.activeSessionId);
+                    }
+                    sendTelemetry('login', { meta: { switched_account: true, acct_key: acctKey } });
                     renderAll();
                 },
                 onLogout: function () {
                     state.isLoggedInSession = false;
                     $('#appShell').hide();
                     $('#loginScreen').show();
+                    $('#gateSecurityNote').hide();
                     $('#gateKodeWrap').hide();
                     $('#loginAccountWrap').show();
                     renderAccountSelectDropdown();
@@ -478,10 +488,8 @@
         if (window.SimrsUatFeedbackWidget && typeof window.SimrsUatFeedbackWidget.init === 'function') {
             window.SimrsUatFeedbackWidget.init({
                 openTriggerSelector: '.js-open-feedback',
-                getTesterName: function () {
-                    var ac = window.SimrsUatAccountsEngine ? window.SimrsUatAccountsEngine.getActiveAccount() : null;
-                    return ac ? (ac.display_label_uat || ac.display_name || ac.acct_key) : 'Penguji UAT';
-                },
+                getTesterName: function () { return state.testerName; },
+                getTesterUnit: function () { return state.testerUnit; },
                 getKodeUji: function () { return state.activeKodeUji; },
                 getModuleId: function () { return MODULE_ID; },
                 getSessionId: function () { return state.activeSessionId; },
@@ -494,14 +502,20 @@
                     return ac ? (ac.display_label_uat || ac.display_name || ac.acct_key) : '';
                 },
                 getIngestToken: function () { return getActiveIngestToken(); },
-                isOnlineMode: function () { return Boolean(window.navigator && window.navigator.onLine); },
+                isOnlineMode: function () { return !isLocalhostHost(); },
                 getActiveTabLabel: function () { return state.activeRoute.label || MODULE_TITLE; },
                 getPeriodLabel: function () { return state.sessionTitle || MODULE_TITLE; }
             });
         }
 
+        $('#gateSecurityNote').hide();
         $('#gateKodeWrap').hide();
         $('#loginAccountWrap').show();
+        var savedId = (window.SimrsUatClient && typeof window.SimrsUatClient.readTesterIdentity === 'function')
+            ? window.SimrsUatClient.readTesterIdentity()
+            : { name: '', unit: '' };
+        $('#inpTesterName').val(state.testerName || savedId.name || '');
+        $('#inpTesterUnit').val(state.testerUnit || savedId.unit || '');
         $('#unlockedSessionBadge').text(state.sessionTitle || 'Aktif');
         renderAccountSelectDropdown();
     }
@@ -548,10 +562,10 @@
         var evalBadge = prog.done + '/' + prog.total;
 
         var leftHtml = '<div class="uat-sim-left">'
-            + '<span class="uat-pill uat-pill-warn"><i class="fa fa-flask"></i> UAT SIMULASI 0% PII</span>'
+            + '<span class="uat-pill uat-pill-warn"><i class="fa fa-flask"></i> UAT SIMULASI</span>'
             + '<span class="uat-pill"><i class="fa fa-cube"></i> ' + esc(MODULE_TITLE) + '</span>'
-            + '<span class="uat-pill"><i class="fa fa-user"></i> ' + esc(acct ? (acct.display_label_uat || acct.display_name) : '-') + '</span>'
-            + '<span class="uat-pill"><i class="fa fa-id-badge"></i> ' + esc(roleObj ? roleObj.nama_role : '-') + '</span>'
+            + (state.testerName ? ('<span class="uat-pill"><i class="fa fa-user"></i> Penguji: ' + esc(state.testerName) + (state.testerUnit ? (' (' + esc(state.testerUnit) + ')') : '') + '</span>') : '')
+            + '<span class="uat-pill"><i class="fa fa-id-badge"></i> ' + esc(acct ? (acct.display_label_uat || acct.display_name) : '-') + ' &bull; ' + esc(roleObj ? roleObj.nama_role : '-') + '</span>'
             + '</div>';
 
         var rightHtml = '<div class="uat-sim-right">'
@@ -623,9 +637,12 @@
                     'Riwayat, Telaah DPJP & Cetak CPPT',
                     'Kendala / Masalah Teknis'
                 ],
-                getTesterName: function () {
-                    var ac = engine.getActiveAccount();
-                    return ac ? (ac.display_label_uat || ac.display_name || ac.acct_key) : 'Penguji UAT';
+                getTesterName: function () { return state.testerName; },
+                getTesterUnit: function () { return state.testerUnit; },
+                onTesterIdentityChange: function (nm, un) {
+                    state.testerName = nm;
+                    state.testerUnit = un;
+                    renderUatSimRibbon();
                 },
                 getKodeUji: function () { return state.activeKodeUji; },
                 getModuleName: function () { return MODULE_TITLE; },
@@ -802,6 +819,12 @@
     function bindEvents() {
         $('#selAccount').on('change', updateSelectedAccountPreview);
 
+        $('#btnGateToggleKode').on('click', function () {
+            var $inp = $('#gateKodeInput');
+            $inp.attr('type', $inp.attr('type') === 'password' ? 'text' : 'password');
+            $(this).find('i').toggleClass('fa-eye fa-eye-slash');
+        });
+
         $('#btnUnlock').on('click', function () {
             $('#gateErrBox').hide();
             var kode = $('#gateKodeInput').val();
@@ -809,7 +832,7 @@
             unlockSessionWithCode(kode).then(function (res) {
                 var normKode = String(kode || '').trim().toUpperCase();
                 if (window.SimrsUatClient && typeof window.SimrsUatClient.saveSessionHandoff === 'function') {
-                    window.SimrsUatClient.saveSessionHandoff(normKode, 'Penguji UAT');
+                    window.SimrsUatClient.saveSessionHandoff(normKode, state.testerName || undefined, state.testerUnit || undefined);
                 }
                 applyLoadedPayload(res.payload, normKode, true);
             }).catch(function (err) {
@@ -826,11 +849,26 @@
         $('#btnResetGateKode').on('click', function () {
             $('#gateErrBox').hide();
             $('#loginAccountWrap').hide();
+            $('#gateSecurityNote').show();
             $('#gateKodeWrap').show();
             $('#gateKodeInput').focus();
         });
 
         $('#btnStartSession').on('click', function () {
+            $('#gateErrBox').hide();
+            var tName = $.trim($('#inpTesterName').val());
+            var tUnit = $.trim($('#inpTesterUnit').val());
+            if (!tName || !tUnit) {
+                showGateError('Mohon isi Nama Anda dan Unit / Ruangan Kerja terlebih dahulu agar Evaluasi UAT tercatat jelas berasal dari unit mana.');
+                if (!tName) $('#inpTesterName').focus();
+                else $('#inpTesterUnit').focus();
+                return;
+            }
+            state.testerName = tName;
+            state.testerUnit = tUnit;
+            if (window.SimrsUatClient && typeof window.SimrsUatClient.saveTesterIdentity === 'function') {
+                window.SimrsUatClient.saveTesterIdentity(tName, tUnit);
+            }
             var acctKey = $('#selAccount').val();
             if (!state.isUnlocked || !window.SimrsUatAccountsEngine) return;
             window.SimrsUatAccountsEngine.selectAccount(acctKey);
@@ -1037,11 +1075,14 @@
             : null;
 
         if (handoff && handoff.kode) {
+            state.testerName = handoff.tester || '';
+            state.testerUnit = handoff.unit || '';
             $('#gateKodeInput').val(handoff.kode);
             unlockSessionWithCode(handoff.kode).then(function (res) {
                 applyLoadedPayload(res.payload, handoff.kode, true);
             }).catch(function (err) {
                 $('#loginScreen').show();
+                $('#gateSecurityNote').show();
                 $('#gateKodeWrap').show();
                 if (err && err.noFallback) {
                     showGateError(err.message || 'Sesi Kode Uji ditolak.');

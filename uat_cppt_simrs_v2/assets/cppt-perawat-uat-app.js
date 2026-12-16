@@ -625,6 +625,23 @@
             $mount.show();
             window.SimrsUatEvaluationForm.renderPage($mount, {
                 homeNav: 'module_dashboard',
+                onOpenNewTab: function () {
+                    var acNow = engine.getActiveAccount();
+                    var rlNow = engine.getActiveRoleObj();
+                    if (!isLocalhostHost() && window.SimrsUatClient && typeof window.SimrsUatClient.saveSessionHandoff === 'function') {
+                        window.SimrsUatClient.saveSessionHandoff(state.activeKodeUji, state.testerName || undefined, state.testerUnit || undefined);
+                    }
+                    if (window.SimrsUatClient && typeof window.SimrsUatClient.saveEvalTabHandoff === 'function') {
+                        window.SimrsUatClient.saveEvalTabHandoff({
+                            targetPage: 'uat_evaluation',
+                            acctKey: acNow ? String(acNow.acct_key || '') : '',
+                            roleName: rlNow ? String(rlNow.nama_role || '') : ''
+                        });
+                    }
+                    var u = new URL(window.location.href);
+                    u.searchParams.set('uat_page', 'uat_evaluation');
+                    window.open(u.toString(), '_blank');
+                },
                 onExit: function () {
                     state.activeRoute = { page: 'module_dashboard', nav: 'module_dashboard', label: '' };
                     renderAll();
@@ -1073,13 +1090,41 @@
         var handoff = (window.SimrsUatClient && typeof window.SimrsUatClient.readSessionHandoff === 'function')
             ? window.SimrsUatClient.readSessionHandoff()
             : null;
+        var savedId = (window.SimrsUatClient && typeof window.SimrsUatClient.readTesterIdentity === 'function')
+            ? window.SimrsUatClient.readTesterIdentity()
+            : { name: '', unit: '' };
+        state.testerName = (handoff && handoff.tester) || savedId.name || '';
+        state.testerUnit = (handoff && handoff.unit) || savedId.unit || '';
+
+        var wantEvalTab = false;
+        try {
+            wantEvalTab = new URLSearchParams(window.location.search).get('uat_page') === 'uat_evaluation';
+        } catch (e) {}
+        var evalHandoff = (wantEvalTab && window.SimrsUatClient && typeof window.SimrsUatClient.readEvalTabHandoff === 'function')
+            ? window.SimrsUatClient.readEvalTabHandoff(true)
+            : null;
+
+        function enterEvalTabIfRequested() {
+            if (!wantEvalTab || !window.SimrsUatAccountsEngine) return false;
+            var pickedKey = (evalHandoff && evalHandoff.acctKey && state.accounts.some(function (a) { return a.acct_key === evalHandoff.acctKey; }))
+                ? evalHandoff.acctKey
+                : (state.accounts[0] ? state.accounts[0].acct_key : '');
+            if (!pickedKey) return false;
+            window.SimrsUatAccountsEngine.selectAccount(pickedKey, (evalHandoff && evalHandoff.roleName) || undefined);
+            state.isLoggedInSession = true;
+            state.activeRoute = { page: 'uat_evaluation', nav: 'uat_evaluation', label: 'Evaluasi UAT' };
+            $('#loginScreen').hide();
+            $('#appShell').show();
+            renderAll();
+            window.scrollTo(0, 0);
+            return true;
+        }
 
         if (handoff && handoff.kode) {
-            state.testerName = handoff.tester || '';
-            state.testerUnit = handoff.unit || '';
             $('#gateKodeInput').val(handoff.kode);
             unlockSessionWithCode(handoff.kode).then(function (res) {
                 applyLoadedPayload(res.payload, handoff.kode, true);
+                enterEvalTabIfRequested();
             }).catch(function (err) {
                 $('#loginScreen').show();
                 $('#gateSecurityNote').show();
@@ -1100,6 +1145,7 @@
                 .then(function (localData) {
                     state.activeSessionId = 'local-json-dev';
                     applyLoadedPayload(localData, 'LOCAL-DEV', true);
+                    enterEvalTabIfRequested();
                 })
                 .catch(function () {
                     $('#loginScreen').show();
